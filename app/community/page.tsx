@@ -1,0 +1,11 @@
+ "use client";
+import {useEffect,useState} from "react";
+import {createClient} from "@/lib/supabase/client";
+export default function Community(){const [posts,setPosts]=useState<any[]>([]);const [body,setBody]=useState("");const [user,setUser]=useState<any>(null);const [error,setError]=useState("");
+ const supabase=createClient();
+ async function load(){const {data:{user}}=await supabase.auth.getUser();if(!user){location.href="/login";return}setUser(user);const {data,error}=await supabase.from("posts").select("id,body,created_at,author:profiles(display_name)").eq("is_deleted",false).order("created_at",{ascending:true}).limit(100);if(error)setError(error.message);else setPosts(data||[])}
+ useEffect(()=>{load();const channel=supabase.channel("public-posts").on("postgres_changes",{event:"*",schema:"public",table:"posts"},()=>load()).subscribe();return()=>{supabase.removeChannel(channel)}},[]);
+ async function send(e:React.FormEvent){e.preventDefault();if(!body.trim()||!user)return;const {error}=await supabase.from("posts").insert({author_id:user.id,body:body.trim()});if(error)setError(error.message);else setBody("")}
+ async function remove(id:string){const {error}=await supabase.from("posts").update({is_deleted:true}).eq("id",id);if(error)setError(error.message)}
+ return <main><h2>Member community</h2><p className="muted">Live discussion for registered members. Posts can be removed by their author or an administrator.</p><div className="panel"><div className="chat">{posts.map(p=><div className="bubble" key={p.id}><strong>{p.author?.display_name||"Member"}</strong><p>{p.body}</p><small>{new Date(p.created_at).toLocaleString()}</small><button className="danger" style={{marginTop:8}} onClick={()=>remove(p.id)}>Remove post</button></div>)}</div><form onSubmit={send}><textarea value={body} onChange={e=>setBody(e.target.value)} maxLength={4000} placeholder="Share a science-related question or observation…"/><button>Post message</button></form><p>{error}</p></div><div className="notice">Community rules: respectful, evidence-based discussion. Do not share patient-identifiable data or unsafe biological procedures.</div></main>
+}
