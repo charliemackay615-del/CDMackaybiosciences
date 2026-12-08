@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Privacy notice | CDMackaybiosciences", description: "How CDMackaybiosciences uses account, member, assistant and technical information." };
+export const metadata = { title: "Privacy notice | CDMackaybiosciences", description: "How CDMackaybiosciences uses account, member, assistant and technical information.", alternates: { canonical: "/privacy" } };
 const updated = "8 December 2026";
 
 export default function PrivacyPage() {

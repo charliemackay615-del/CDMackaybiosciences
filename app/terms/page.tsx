@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Terms and community rules | CDMackaybiosciences", description: "Rules for using the CDMackaybiosciences learning and member community site." };
+export const metadata = { title: "Terms and community rules | CDMackaybiosciences", description: "Rules for using the CDMackaybiosciences learning and member community site.", alternates: { canonical: "/terms" } };
 const updated = "8 December 2026";
 
 export default function TermsPage() {

@@ -139,7 +139,7 @@ export default function Home() {
           <Link className="btn" href={userId ? "/messages" : "/login"}>{userId ? "Open private messages" : "Sign in to share data"}</Link>
           <small>CSV, TSV, JSON, XLSX, FASTA, FASTQ and VCF files up to 10 MB.</small>
         </section>
-        <section className="home-tools panel"><div className="eyebrow">EXPLORE</div><Link href="/dictionary"><span>01</span><div><strong>Biology dictionary</strong><small>Browse the reference library</small></div><b>→</b></Link><Link href="/science-assistant"><span>02</span><div><strong>Science assistant</strong><small>Ask a science question</small></div><b>→</b></Link><Link href="/lab"><span>03</span><div><strong>Open Lab</strong><small>Explore the learning tools</small></div><b>→</b></Link>
+        <section className="home-tools panel"><div className="eyebrow">EXPLORE</div><Link href="/guides"><span>01</span><div><strong>Biology guides</strong><small>Build practical research skills</small></div><b>→</b></Link><Link href="/dictionary"><span>02</span><div><strong>Biology dictionary</strong><small>Browse the reference library</small></div><b>→</b></Link><Link href="/science-assistant"><span>03</span><div><strong>Science assistant</strong><small>Ask a science question</small></div><b>→</b></Link><Link href="/lab"><span>04</span><div><strong>Open Lab</strong><small>Explore the learning tools</small></div><b>→</b></Link>
         </section>
         <p className="home-guidelines">Keep discussions respectful and evidence-led. Share only data you have permission to share; don’t upload personal, patient-identifiable, or confidential information.</p>
       </aside>
@@ -151,6 +151,7 @@ export default function Home() {
         <Link className="audience-pathway panel" href="/dictionary"><span>01 · LEARN</span><h3>Make difficult concepts clearer</h3><p>Explore biology terms and use the science assistant to work through questions and ideas.</p><b>Explore learning tools <i aria-hidden="true">→</i></b></Link>
         <a className="audience-pathway panel" href="#science-news-title"><span>02 · DISCOVER</span><h3>Keep up with new research</h3><p>Scan a daily selection of science headlines and follow links back to the original sources.</p><b>See science news <i aria-hidden="true">→</i></b></a>
         <Link className="audience-pathway panel" href="/community"><span>03 · CONNECT</span><h3>Learn alongside your peers</h3><p>Join discussions, share questions, and exchange research updates with members.</p><b>Visit the community <i aria-hidden="true">→</i></b></Link>
+        <Link className="audience-pathway panel" href="/guides"><span>04 · BUILD SKILLS</span><h3>Get started with research</h3><p>Learn to read papers, understand common methods, and plan a first data project.</p><b>Browse biology guides <i aria-hidden="true">→</i></b></Link>
       </div>
       <p className="audience-pathways-note">A learning and peer-exchange space. Check scientific claims against original sources and seek guidance from your educators or research supervisors.</p>
     </section>
