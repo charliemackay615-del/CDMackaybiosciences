@@ -4,7 +4,7 @@ Public science learning site with registered-member features, built with Next.js
 
 ## Included features
 
-- Responsive public homepage and searchable starter biology dictionary
+- Responsive public homepage and searchable biology and disease dictionary with category filters, linked taxonomy, dated source checks and original schematic illustrations
 - Supabase email/password registration and login
 - Member dashboard and profile records
 - Member Open Lab with RNA-seq workflow explanations and a synthetic sequence-composition calculator
@@ -36,7 +36,7 @@ For a fresh Supabase project, run `supabase/schema.sql` in the SQL Editor. For t
 
 - Configure rate limiting, CAPTCHA/bot controls, abuse reporting, audit logs, backup/restore tests and a security review.
 - Add an admin dashboard for member search, role management, post moderation and invoking the delete-user Edge Function.
-- Add scientific content editorial workflow, source citations, taxonomy updates and properly licensed images.
+- Arrange formal subject-expert review of the current dictionary and establish an editorial workflow for ongoing content, taxonomy and source updates. Current entries are source-checked, but have not yet received formal expert review.
 - Add privacy notice, terms, community rules, cookie policy, retention/deletion process and UK GDPR review.
 - The Open Lab is educational and does not provide operational pathogen handling, culturing or modification instructions.
 
