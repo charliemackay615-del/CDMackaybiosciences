@@ -100,6 +100,21 @@ grant select on public.conversations, public.conversation_members to authenticat
 grant select, insert on public.private_messages to authenticated;
 grant execute on function public.is_admin() to authenticated;
 
--- Realtime: enable posts and private_messages in Supabase publication if desired.
+-- Enable Realtime for the public discussion feed when the publication exists.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'posts'
+     ) then
+    alter publication supabase_realtime add table public.posts;
+  end if;
+end;
+$$;
+
+-- Private messaging is not enabled until its secure inbox flow is implemented.
 -- Promote your own account only after registering and verifying your email:
 -- update public.profiles set role='admin' where id='YOUR_AUTH_USER_UUID';
