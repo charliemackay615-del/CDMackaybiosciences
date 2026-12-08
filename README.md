@@ -6,7 +6,7 @@ Public science learning site with registered-member features, built with Next.js
 
 - Responsive public homepage and searchable biology and disease dictionary with category filters, linked taxonomy, dated source checks and original schematic illustrations
 - AI science assistant for chemistry equations, bonds and general science explanations (uses Vercel AI Gateway; no OpenAI account or production secret required)
-- Live member homepage feed with real-time updates and private member-to-member science data file transfers
+- Live member homepage feed with real-time updates, member-controlled public sharing, and private member-to-member science data file transfers
 - Supabase email/password registration and login
 - Member dashboard with optional private profile photos, job titles, qualifications, research interests, bios, and other profile details
 - Member Open Lab with RNA-seq workflow explanations and a synthetic sequence-composition calculator
@@ -24,7 +24,7 @@ Public science learning site with registered-member features, built with Next.js
 - Hosting: Vercel
 - Membership database and sign-in: Supabase
 
-The existing Supabase project already has the base schema. Apply `supabase/migrations/20261208_private_inbox.sql` in the Supabase SQL Editor before using the private inbox, then apply `supabase/migrations/20261209_member_data_sharing.sql` to enable private file transfers, and `supabase/migrations/20261210_optional_member_profiles.sql` for optional member profiles and private profile photos. No credentials are included here. Never share a Supabase service-role key in chat or browser code.
+The existing Supabase project already has the base schema. Apply `supabase/migrations/20261208_private_inbox.sql` in the Supabase SQL Editor before using the private inbox, then apply `supabase/migrations/20261209_member_data_sharing.sql` to enable private file transfers, `supabase/migrations/20261210_optional_member_profiles.sql` for optional member profiles and private profile photos, and `supabase/migrations/20261211_public_member_feed.sql` to enable opt-in public feed posts. No credentials are included here. Never share a Supabase service-role key in chat or browser code.
 
 ## Local development
 
@@ -44,6 +44,7 @@ For a fresh Supabase project, run `supabase/schema.sql` in the SQL Editor. For t
 - The Open Lab is educational and does not provide operational pathogen handling, culturing or modification instructions.
 - The deployed science assistant uses the `deepseek/deepseek-v4.1-flash-1017` model through Vercel AI Gateway. Vercel documents a monthly free credit for eligible use; additional credits are optional purchases. If the free allowance or model limit is reached, the assistant may pause until later. Questions are sent to the AI provider, so users should not enter personal or confidential information.
 - Member data transfers are private files limited to conversation participants. The interface allows CSV, TSV, JSON, TXT, XLSX, FASTA, FASTQ and VCF files up to 10 MB. The data-sharing migration must be applied to the existing Supabase project.
+- Member feed posts are private by default. Individual posts appear publicly only when the author selects the public sharing option; posts created before this migration stay private.
 
 ## Security notes
 

@@ -41,6 +41,7 @@ create table public.posts (
   author_id uuid not null references public.profiles(id) on delete cascade,
   body text not null check (char_length(body) between 1 and 4000),
   is_deleted boolean not null default false,
+  is_public boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -88,6 +89,8 @@ grant update (display_name, avatar_path, job_title, grades, institution, biograp
   research_interests, location, website) on public.profiles to authenticated;
 create policy "Members can read active posts" on public.posts
 for select to authenticated using (not is_deleted or author_id = (select auth.uid()) or public.is_admin());
+create policy "Visitors can read public posts" on public.posts
+for select to anon using (is_public and not is_deleted);
 create policy "Members can create own posts" on public.posts
 for insert to authenticated with check (author_id = (select auth.uid()));
 create policy "Authors and admins can moderate posts" on public.posts
@@ -222,6 +225,7 @@ grant execute on function public.start_private_conversation(uuid) to authenticat
 grant usage on schema public to authenticated;
 grant select on public.profiles to authenticated;
 grant select, insert, update on public.posts to authenticated;
+grant select on public.posts to anon;
 grant select on public.conversations, public.conversation_members to authenticated;
 grant select, insert on public.private_messages to authenticated;
 grant execute on function public.is_admin() to authenticated;

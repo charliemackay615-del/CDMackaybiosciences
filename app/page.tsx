@@ -10,6 +10,7 @@ type FeedPost = {
   author_id: string;
   body: string;
   created_at: string;
+  is_public: boolean;
   author: { display_name: string; avatar_path: string | null; job_title: string | null } | { display_name: string; avatar_path: string | null; job_title: string | null }[] | null;
 };
 
@@ -24,6 +25,7 @@ export default function Home() {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [avatarUrls, setAvatarUrls] = useState<Record<string, string>>({});
   const [draft, setDraft] = useState("");
+  const [sharePublicly, setSharePublicly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [notice, setNotice] = useState("");
@@ -31,18 +33,20 @@ export default function Home() {
   const loadFeed = useCallback(async () => {
     if (!supabase) { setLoading(false); return; }
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setUserId(""); setLoading(false); return; }
-    setUserId(user.id);
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    setIsAdmin(profile?.role === "admin");
-    const { data, error } = await supabase.from("posts")
-      .select("id,author_id,body,created_at,author:profiles(display_name,avatar_path,job_title)")
-      .eq("is_deleted", false).order("created_at", { ascending: false }).limit(50);
+    setUserId(user?.id || "");
+    if (user) {
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      setIsAdmin(profile?.role === "admin");
+    } else setIsAdmin(false);
+    let query = user
+      ? supabase.from("posts").select("id,author_id,body,created_at,is_public,author:profiles(display_name,avatar_path,job_title)")
+      : supabase.from("posts").select("id,author_id,body,created_at,is_public").eq("is_public", true);
+    const { data, error } = await query.eq("is_deleted", false).order("created_at", { ascending: false }).limit(50);
     if (error) setNotice("The member feed couldn’t be loaded. Please refresh the page.");
     else {
       const loaded = (data || []) as FeedPost[];
       setPosts(loaded);
-      const paths = [...new Set(loaded.map((post) => postAuthor(post).avatar_path).filter((path): path is string => Boolean(path)))];
+      const paths = user ? [...new Set(loaded.map((post) => postAuthor(post).avatar_path).filter((path): path is string => Boolean(path)))] : [];
       if (paths.length) {
         const { data: signed } = await supabase.storage.from("member-profile-images").createSignedUrls(paths, 3600);
         setAvatarUrls(Object.fromEntries((signed || []).filter((item) => item.path && item.signedUrl).map((item) => [item.path, item.signedUrl] as const)));
@@ -66,9 +70,9 @@ export default function Home() {
     if (!supabase || !userId || !body || posting) return;
     setPosting(true);
     setNotice("");
-    const { error } = await supabase.from("posts").insert({ author_id: userId, body });
+    const { error } = await supabase.from("posts").insert({ author_id: userId, body, is_public: sharePublicly });
     if (error) setNotice("Your update couldn’t be posted. Please try again.");
-    else { setDraft(""); await loadFeed(); }
+    else { setDraft(""); setSharePublicly(false); await loadFeed(); }
     setPosting(false);
   }
 
@@ -86,7 +90,7 @@ export default function Home() {
       {!userId && <div className="home-banner-actions"><Link className="btn" href="/register">Join the community</Link><Link className="btn alt" href="/login">Sign in</Link></div>}
     </section>
 
-    {!userId && <div className="notice safe">The member feed is private. Sign in to see updates and share with the community.</div>}
+    {!userId && <div className="notice safe">You’re viewing updates members chose to share publicly. Sign in to post and see the full member feed.</div>}
     {notice && <div className="notice" role="status">{notice}</div>}
 
     <div className="home-columns">
@@ -96,19 +100,20 @@ export default function Home() {
           <label htmlFor="feed-update">Share an update with members</label>
           <textarea id="feed-update" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000}
             placeholder="What are you exploring, reading, or curious about?" />
+          <label className="public-post-toggle"><input type="checkbox" checked={sharePublicly} onChange={(event) => setSharePublicly(event.target.checked)} /> Also show this update to visitors</label>
+          <p className="public-post-hint">Off by default. Existing updates stay private. Public updates are visible to anyone, so leave out personal, patient-identifiable, or confidential information.</p>
           <div><span>{draft.length}/4000 · Please don’t include personal or patient-identifiable information.</span><button disabled={!draft.trim() || posting}>{posting ? "Posting…" : "Share update"}</button></div>
         </form>}
         <div className="feed-list">
           {loading && <div className="panel feed-empty">Loading member updates…</div>}
-          {!loading && userId && posts.length === 0 && <div className="panel feed-empty"><span className="feed-empty-mark">✳</span><h3>Start the conversation</h3><p>Be the first to share an observation or question with members.</p></div>}
-          {!loading && userId && posts.map((post) => { const author = postAuthor(post); return <article className="feed-post panel" key={post.id}>
-            <div className="feed-avatar" aria-hidden="true">{author.avatar_path && avatarUrls[author.avatar_path] ? <img src={avatarUrls[author.avatar_path]} alt="" /> : author.display_name.slice(0, 1).toUpperCase()}</div>
-            <div className="feed-post-content"><div className="feed-post-meta"><span className="feed-author-label"><Link href={`/members/${post.author_id}`}><strong>{author.display_name}</strong></Link>{author.job_title && <small>{author.job_title}</small>}</span><time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
+          {!loading && posts.length === 0 && <div className="panel feed-empty"><span className="feed-empty-mark">✳</span><h3>{userId ? "Start the conversation" : "No public updates yet"}</h3><p>{userId ? "Be the first to share an observation or question with members." : "Members can choose to share a science update with visitors. Sign in to join the conversation."}</p>{!userId && <Link className="btn" href="/register">Join the community</Link>}</div>}
+          {!loading && posts.map((post) => { const author = postAuthor(post); return <article className="feed-post panel" key={post.id}>
+            <div className="feed-avatar" aria-hidden="true">{userId && author.avatar_path && avatarUrls[author.avatar_path] ? <img src={avatarUrls[author.avatar_path]} alt="" /> : (userId ? author.display_name : "C").slice(0, 1).toUpperCase()}</div>
+            <div className="feed-post-content"><div className="feed-post-meta"><span className="feed-author-label">{userId ? <><Link href={`/members/${post.author_id}`}><strong>{author.display_name}</strong></Link>{author.job_title && <small>{author.job_title}</small>}</> : <strong>Community member</strong>}{post.is_public && <small className="public-post-badge">Public update</small>}</span><time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
               <p>{post.body}</p>
-              {(post.author_id === userId || isAdmin) && <button type="button" className="feed-remove" onClick={() => void removePost(post.id)}>Remove update</button>}
+              {userId && (post.author_id === userId || isAdmin) && <button type="button" className="feed-remove" onClick={() => void removePost(post.id)}>Remove update</button>}
             </div>
           </article>; })}
-          {!loading && !userId && <div className="panel feed-empty"><span className="feed-empty-mark">✳</span><h3>Your community feed awaits</h3><p>Members can post research updates, share questions, and follow discussions here.</p><Link className="btn" href="/login">Sign in to view feed</Link></div>}
         </div>
       </section>
 
