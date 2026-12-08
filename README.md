@@ -8,7 +8,7 @@ Public science learning site with registered-member features, built with Next.js
 - AI science assistant for chemistry equations, bonds and general science explanations (uses Vercel AI Gateway; no OpenAI account or production secret required)
 - Live member homepage feed with real-time updates and private member-to-member science data file transfers
 - Supabase email/password registration and login
-- Member dashboard and profile records
+- Member dashboard with optional private profile photos, job titles, qualifications, research interests, bios, and other profile details
 - Member Open Lab with RNA-seq workflow explanations and a synthetic sequence-composition calculator
 - Authenticated community posts with Supabase Realtime refresh
 - Private one-to-one inbox with participant-based row-level security and a trusted conversation-creation function
@@ -24,7 +24,7 @@ Public science learning site with registered-member features, built with Next.js
 - Hosting: Vercel
 - Membership database and sign-in: Supabase
 
-The existing Supabase project already has the base schema. Apply `supabase/migrations/20261208_private_inbox.sql` in the Supabase SQL Editor before using the private inbox, then apply `supabase/migrations/20261209_member_data_sharing.sql` to enable private file transfers. No credentials are included here. Never share a Supabase service-role key in chat or browser code.
+The existing Supabase project already has the base schema. Apply `supabase/migrations/20261208_private_inbox.sql` in the Supabase SQL Editor before using the private inbox, then apply `supabase/migrations/20261209_member_data_sharing.sql` to enable private file transfers, and `supabase/migrations/20261210_optional_member_profiles.sql` for optional member profiles and private profile photos. No credentials are included here. Never share a Supabase service-role key in chat or browser code.
 
 ## Local development
 

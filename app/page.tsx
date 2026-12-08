@@ -10,14 +10,19 @@ type FeedPost = {
   author_id: string;
   body: string;
   created_at: string;
-  author: { display_name: string } | { display_name: string }[] | null;
+  author: { display_name: string; avatar_path: string | null; job_title: string | null } | { display_name: string; avatar_path: string | null; job_title: string | null }[] | null;
 };
+
+function postAuthor(post: FeedPost) {
+  return (Array.isArray(post.author) ? post.author[0] : post.author) || { display_name: "Member", avatar_path: null, job_title: null };
+}
 
 export default function Home() {
   const supabase = useMemo(() => isSupabaseConfigured() ? createClient() : null, []);
   const [userId, setUserId] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [posts, setPosts] = useState<FeedPost[]>([]);
+  const [avatarUrls, setAvatarUrls] = useState<Record<string, string>>({});
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
@@ -31,10 +36,18 @@ export default function Home() {
     const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
     setIsAdmin(profile?.role === "admin");
     const { data, error } = await supabase.from("posts")
-      .select("id,author_id,body,created_at,author:profiles(display_name)")
+      .select("id,author_id,body,created_at,author:profiles(display_name,avatar_path,job_title)")
       .eq("is_deleted", false).order("created_at", { ascending: false }).limit(50);
     if (error) setNotice("The member feed couldn’t be loaded. Please refresh the page.");
-    else setPosts((data || []) as FeedPost[]);
+    else {
+      const loaded = (data || []) as FeedPost[];
+      setPosts(loaded);
+      const paths = [...new Set(loaded.map((post) => postAuthor(post).avatar_path).filter((path): path is string => Boolean(path)))];
+      if (paths.length) {
+        const { data: signed } = await supabase.storage.from("member-profile-images").createSignedUrls(paths, 3600);
+        setAvatarUrls(Object.fromEntries((signed || []).filter((item) => item.path && item.signedUrl).map((item) => [item.path, item.signedUrl] as const)));
+      } else setAvatarUrls({});
+    }
     setLoading(false);
   }, [supabase]);
 
@@ -90,13 +103,13 @@ export default function Home() {
         <div className="feed-list">
           {loading && <div className="panel feed-empty">Loading member updates…</div>}
           {!loading && userId && posts.length === 0 && <div className="panel feed-empty"><span className="feed-empty-mark">✳</span><h3>Start the conversation</h3><p>Be the first to share an observation or question with members.</p></div>}
-          {!loading && userId && posts.map((post) => <article className="feed-post panel" key={post.id}>
-            <div className="feed-avatar" aria-hidden="true">{((Array.isArray(post.author) ? post.author[0]?.display_name : post.author?.display_name) || "M").slice(0, 1).toUpperCase()}</div>
-            <div className="feed-post-content"><div className="feed-post-meta"><strong>{(Array.isArray(post.author) ? post.author[0]?.display_name : post.author?.display_name) || "Member"}</strong><time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
+          {!loading && userId && posts.map((post) => { const author = postAuthor(post); return <article className="feed-post panel" key={post.id}>
+            <div className="feed-avatar" aria-hidden="true">{author.avatar_path && avatarUrls[author.avatar_path] ? <img src={avatarUrls[author.avatar_path]} alt="" /> : author.display_name.slice(0, 1).toUpperCase()}</div>
+            <div className="feed-post-content"><div className="feed-post-meta"><span className="feed-author-label"><Link href={`/members/${post.author_id}`}><strong>{author.display_name}</strong></Link>{author.job_title && <small>{author.job_title}</small>}</span><time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
               <p>{post.body}</p>
               {(post.author_id === userId || isAdmin) && <button type="button" className="feed-remove" onClick={() => void removePost(post.id)}>Remove update</button>}
             </div>
-          </article>)}
+          </article>; })}
           {!loading && !userId && <div className="panel feed-empty"><span className="feed-empty-mark">✳</span><h3>Your community feed awaits</h3><p>Members can post research updates, share questions, and follow discussions here.</p><Link className="btn" href="/login">Sign in to view feed</Link></div>}
         </div>
       </section>

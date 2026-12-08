@@ -6,6 +6,14 @@ create type public.member_role as enum ('member','admin');
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default 'Member' check (char_length(display_name) between 1 and 60),
+  avatar_path text,
+  job_title text check (char_length(job_title) <= 100),
+  grades text check (char_length(grades) <= 160),
+  institution text check (char_length(institution) <= 120),
+  biography text check (char_length(biography) <= 600),
+  research_interests text check (char_length(research_interests) <= 240),
+  location text check (char_length(location) <= 100),
+  website text check (char_length(website) <= 200),
   role public.member_role not null default 'member',
   created_at timestamptz not null default now()
 );
@@ -72,9 +80,12 @@ alter table public.private_messages enable row level security;
 
 create policy "Authenticated members can read profiles" on public.profiles
 for select to authenticated using (true);
-create policy "Members can update own display name" on public.profiles
+create policy "Members can update their own profile details" on public.profiles
 for update to authenticated using (id = (select auth.uid()) or public.is_admin())
 with check (id = (select auth.uid()) or public.is_admin());
+revoke update on public.profiles from authenticated;
+grant update (display_name, avatar_path, job_title, grades, institution, biography,
+  research_interests, location, website) on public.profiles to authenticated;
 create policy "Members can read active posts" on public.posts
 for select to authenticated using (not is_deleted or author_id = (select auth.uid()) or public.is_admin());
 create policy "Members can create own posts" on public.posts
@@ -110,6 +121,28 @@ values (
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']::text[]
 )
 on conflict (id) do update set public=false, file_size_limit=10485760, allowed_mime_types=excluded.allowed_mime_types;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('member-profile-images', 'member-profile-images', false, 2097152,
+  array['image/jpeg','image/png','image/webp']::text[])
+on conflict (id) do update set public=false, file_size_limit=2097152, allowed_mime_types=excluded.allowed_mime_types;
+
+create policy "Authenticated members can view profile images" on storage.objects
+for select to authenticated using (bucket_id='member-profile-images');
+create policy "Members can upload their own profile image" on storage.objects
+for insert to authenticated with check (
+  bucket_id='member-profile-images' and (storage.foldername(name))[1]=(select auth.uid())::text
+);
+create policy "Members can update their own profile image" on storage.objects
+for update to authenticated using (
+  bucket_id='member-profile-images' and (storage.foldername(name))[1]=(select auth.uid())::text
+) with check (
+  bucket_id='member-profile-images' and (storage.foldername(name))[1]=(select auth.uid())::text
+);
+create policy "Members can remove their own profile image" on storage.objects
+for delete to authenticated using (
+  bucket_id='member-profile-images' and (storage.foldername(name))[1]=(select auth.uid())::text
+);
 
 create policy "Conversation members can read shared data files" on storage.objects
 for select to authenticated using (
@@ -187,7 +220,7 @@ grant execute on function public.start_private_conversation(uuid) to authenticat
 -- Grant only the table actions used by the member interface. In particular,
 -- clients cannot enroll themselves in arbitrary private conversations.
 grant usage on schema public to authenticated;
-grant select, update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
 grant select, insert, update on public.posts to authenticated;
 grant select on public.conversations, public.conversation_members to authenticated;
 grant select, insert on public.private_messages to authenticated;

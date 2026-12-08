@@ -4,7 +4,8 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
-type Author = { display_name: string } | { display_name: string }[] | null;
+type AuthorProfile = { display_name: string; avatar_path: string | null; job_title: string | null };
+type Author = AuthorProfile | AuthorProfile[] | null;
 type CommunityPost = {
   id: string;
   author_id: string;
@@ -16,10 +17,14 @@ type CommunityPost = {
 function getAuthorName(author: Author) {
   return (Array.isArray(author) ? author[0]?.display_name : author?.display_name) || "Member";
 }
+function getAuthor(author: Author): AuthorProfile {
+  return (Array.isArray(author) ? author[0] : author) || { display_name: "Member", avatar_path: null, job_title: null };
+}
 
 export default function Community() {
   const supabase = useMemo(() => isSupabaseConfigured() ? createClient() : null, []);
   const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [avatarUrls, setAvatarUrls] = useState<Record<string, string>>({});
   const [body, setBody] = useState("");
   const [userId, setUserId] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
@@ -41,10 +46,16 @@ export default function Community() {
       setIsAdmin(profile?.role === "admin");
 
       const { data, error: postsError } = await supabase.from("posts")
-        .select("id,author_id,body,created_at,author:profiles(display_name)")
+        .select("id,author_id,body,created_at,author:profiles(display_name,avatar_path,job_title)")
         .eq("is_deleted", false).order("created_at", { ascending: false }).limit(100);
       if (postsError) throw postsError;
-      setPosts((data || []) as CommunityPost[]);
+      const loaded = (data || []) as CommunityPost[];
+      setPosts(loaded);
+      const paths = [...new Set(loaded.map((post) => getAuthor(post.author).avatar_path).filter((path): path is string => Boolean(path)))];
+      if (paths.length) {
+        const { data: signed } = await supabase.storage.from("member-profile-images").createSignedUrls(paths, 3600);
+        setAvatarUrls(Object.fromEntries((signed || []).filter((item) => item.path && item.signedUrl).map((item) => [item.path, item.signedUrl] as const)));
+      } else setAvatarUrls({});
       setError("");
     } catch {
       setError("The community couldn’t be loaded. Please refresh the page and try again.");
@@ -99,14 +110,14 @@ export default function Community() {
     <section className="community-posts" aria-label="Member posts" aria-live="polite">
       {loading && <div className="panel feed-empty">Loading community updates…</div>}
       {!loading && userId && posts.length === 0 && <div className="panel feed-empty"><h3>Start the conversation</h3><p>Be the first to share an observation or question with members.</p></div>}
-      {!loading && userId && posts.map((post) => <article className="feed-post panel" key={post.id}>
-        <div className="feed-avatar" aria-hidden="true">{getAuthorName(post.author).slice(0, 1).toUpperCase()}</div>
-        <div className="feed-post-content"><div className="feed-post-meta"><strong>{getAuthorName(post.author)}</strong>
+      {!loading && userId && posts.map((post) => { const author = getAuthor(post.author); return <article className="feed-post panel" key={post.id}>
+        <div className="feed-avatar" aria-hidden="true">{author.avatar_path && avatarUrls[author.avatar_path] ? <img src={avatarUrls[author.avatar_path]} alt="" /> : getAuthorName(post.author).slice(0, 1).toUpperCase()}</div>
+        <div className="feed-post-content"><div className="feed-post-meta"><span className="feed-author-label"><Link href={`/members/${post.author_id}`}><strong>{getAuthorName(post.author)}</strong></Link>{author.job_title && <small>{author.job_title}</small>}</span>
           <time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
           <p>{post.body}</p>
           {(post.author_id === userId || isAdmin) && <button type="button" className="feed-remove" onClick={() => void remove(post)}>Remove update</button>}
         </div>
-      </article>)}
+      </article>; })}
     </section>
     <div className="notice safe">Community guidelines: keep discussions respectful and evidence-led. Share only data you have permission to share; don’t post personal, patient-identifiable, or confidential information.</div>
   </main>;
