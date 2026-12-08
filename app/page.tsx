@@ -9,7 +9,7 @@ type FeedPost = {
   author_id: string;
   body: string;
   created_at: string;
-  author: { display_name: string } | null;
+  author: { display_name: string } | { display_name: string }[] | null;
 };
 
 export default function Home() {
@@ -88,8 +88,8 @@ export default function Home() {
           {loading && <div className="panel feed-empty">Loading member updates…</div>}
           {!loading && userId && posts.length === 0 && <div className="panel feed-empty"><span className="feed-empty-mark">✳</span><h3>Start the conversation</h3><p>Be the first to share an observation or question with members.</p></div>}
           {!loading && userId && posts.map((post) => <article className="feed-post panel" key={post.id}>
-            <div className="feed-avatar" aria-hidden="true">{(post.author?.display_name || "M").slice(0, 1).toUpperCase()}</div>
-            <div className="feed-post-content"><div className="feed-post-meta"><strong>{post.author?.display_name || "Member"}</strong><time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
+            <div className="feed-avatar" aria-hidden="true">{((Array.isArray(post.author) ? post.author[0]?.display_name : post.author?.display_name) || "M").slice(0, 1).toUpperCase()}</div>
+            <div className="feed-post-content"><div className="feed-post-meta"><strong>{(Array.isArray(post.author) ? post.author[0]?.display_name : post.author?.display_name) || "Member"}</strong><time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
               <p>{post.body}</p>
               {(post.author_id === userId || isAdmin) && <button type="button" className="feed-remove" onClick={() => void removePost(post.id)}>Remove update</button>}
             </div>
