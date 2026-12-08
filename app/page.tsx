@@ -1,16 +1,112 @@
+"use client";
+
 import Link from "next/link";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+
+type FeedPost = {
+  id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  author: { display_name: string } | null;
+};
+
 export default function Home() {
- return <main><section className="hero"><div className="eyebrow">AN OPEN SCIENCE LEARNING HUB</div>
-  <h1>Explore biology.<br/>Understand the evidence.</h1>
-  <p className="muted">A science-led platform for molecular biology, RNA sequencing concepts, microbiology, pathogens, diseases and parasites — with interactive educational tools and a moderated member community.</p>
-  <Link className="btn" href="/register">Become a member</Link> <Link className="btn alt" href="/dictionary">Browse the dictionary</Link>
- </section>
- <div className="grid">
-  <article className="tile"><div className="eyebrow">MOLECULAR BIOLOGY</div><h3>RNA sequencing studio</h3><p className="muted">Learn the stages of RNA-seq analysis using clear explanations and synthetic examples.</p><Link href="/lab">Explore the lab →</Link></article>
-  <article className="tile"><div className="eyebrow">REFERENCE LIBRARY</div><h3>Biology dictionary</h3><p className="muted">Search definitions across viruses, diseases, pathogens and parasites.</p><Link href="/dictionary">Browse terms →</Link></article>
-  <article className="tile"><div className="eyebrow">ASK A QUESTION</div><h3>Science assistant</h3><p className="muted">Explore chemistry, balance equations, understand bonds and get clear explanations across science.</p><Link href="/science-assistant">Ask the science assistant →</Link></article>
-  <article className="tile"><div className="eyebrow">MEMBER COMMUNITY</div><h3>Discuss and collaborate</h3><p className="muted">Registered members can join moderated discussions and private conversations.</p><Link href="/register">Join the community →</Link></article>
- </div>
- <div className="notice safe">Public visitors can explore the open reference pages. Registration unlocks the interactive lab, member discussions, profiles and private messaging.</div>
- </main>;
+  const supabase = useMemo(() => isSupabaseConfigured() ? createClient() : null, []);
+  const [userId, setUserId] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [posts, setPosts] = useState<FeedPost[]>([]);
+  const [draft, setDraft] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [posting, setPosting] = useState(false);
+  const [notice, setNotice] = useState("");
+
+  const loadFeed = useCallback(async () => {
+    if (!supabase) { setLoading(false); return; }
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setUserId(""); setLoading(false); return; }
+    setUserId(user.id);
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    setIsAdmin(profile?.role === "admin");
+    const { data, error } = await supabase.from("posts")
+      .select("id,author_id,body,created_at,author:profiles(display_name)")
+      .eq("is_deleted", false).order("created_at", { ascending: false }).limit(50);
+    if (error) setNotice("The member feed couldn’t be loaded. Please refresh the page.");
+    else setPosts((data || []) as FeedPost[]);
+    setLoading(false);
+  }, [supabase]);
+
+  useEffect(() => {
+    void loadFeed();
+    if (!supabase) return;
+    const channel = supabase.channel("home-member-feed")
+      .on("postgres_changes", { event: "*", schema: "public", table: "posts" }, () => { void loadFeed(); })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [loadFeed, supabase]);
+
+  async function publish(event: FormEvent) {
+    event.preventDefault();
+    const body = draft.trim();
+    if (!supabase || !userId || !body || posting) return;
+    setPosting(true);
+    setNotice("");
+    const { error } = await supabase.from("posts").insert({ author_id: userId, body });
+    if (error) setNotice("Your update couldn’t be posted. Please try again.");
+    else { setDraft(""); await loadFeed(); }
+    setPosting(false);
+  }
+
+  async function removePost(postId: string) {
+    if (!supabase) return;
+    const { error } = await supabase.from("posts").update({ is_deleted: true }).eq("id", postId);
+    if (error) setNotice("This update couldn’t be removed.");
+    else setPosts((current) => current.filter((post) => post.id !== postId));
+  }
+
+  return <main className="home-page">
+    <section className="home-banner">
+      <div><div className="eyebrow">CDMACKAY BIOSCIENCES · MEMBER SPACE</div><h1>Science moves forward<br />when we share.</h1>
+        <p>Share a discovery, ask a question, and exchange research data with the community.</p></div>
+      {!userId && <div className="home-banner-actions"><Link className="btn" href="/login">Sign in</Link><Link className="btn alt" href="/register">Join the community</Link></div>}
+    </section>
+
+    {!userId && <div className="notice safe">The member feed is private. Sign in to see updates and share with the community.</div>}
+    {notice && <div className="notice" role="status">{notice}</div>}
+
+    <div className="home-columns">
+      <section className="feed-column" aria-label="Member updates">
+        <div className="feed-heading"><div><div className="eyebrow">THE COMMUNITY</div><h2>Member updates</h2></div><span className="feed-live"><i /> Live feed</span></div>
+        {userId && <form className="feed-composer panel" onSubmit={publish}>
+          <label htmlFor="feed-update">Share an update with members</label>
+          <textarea id="feed-update" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={4000}
+            placeholder="What are you exploring, reading, or curious about?" />
+          <div><span>{draft.length}/4000 · Please don’t include personal or patient-identifiable information.</span><button disabled={!draft.trim() || posting}>{posting ? "Posting…" : "Share update"}</button></div>
+        </form>}
+        <div className="feed-list">
+          {loading && <div className="panel feed-empty">Loading member updates…</div>}
+          {!loading && userId && posts.length === 0 && <div className="panel feed-empty"><span className="feed-empty-mark">✳</span><h3>Start the conversation</h3><p>Be the first to share an observation or question with members.</p></div>}
+          {!loading && userId && posts.map((post) => <article className="feed-post panel" key={post.id}>
+            <div className="feed-avatar" aria-hidden="true">{(post.author?.display_name || "M").slice(0, 1).toUpperCase()}</div>
+            <div className="feed-post-content"><div className="feed-post-meta"><strong>{post.author?.display_name || "Member"}</strong><time dateTime={post.created_at}>{new Date(post.created_at).toLocaleString()}</time></div>
+              <p>{post.body}</p>
+              {(post.author_id === userId || isAdmin) && <button type="button" className="feed-remove" onClick={() => void removePost(post.id)}>Remove update</button>}
+            </div>
+          </article>)}
+          {!loading && !userId && <div className="panel feed-empty"><span className="feed-empty-mark">✳</span><h3>Your community feed awaits</h3><p>Members can post research updates, share questions, and follow discussions here.</p><Link className="btn" href="/login">Sign in to view feed</Link></div>}
+        </div>
+      </section>
+
+      <aside className="home-sidebar">
+        <section className="share-card panel"><div className="share-card-icon" aria-hidden="true">⇄</div><div className="eyebrow">MEMBER TO MEMBER</div><h3>Share a data file</h3><p>Send datasets privately in a one-to-one conversation. The file is visible only to the two members.</p>
+          <Link className="btn" href={userId ? "/messages" : "/login"}>{userId ? "Open private messages" : "Sign in to share data"}</Link>
+          <small>CSV, TSV, JSON, XLSX, FASTA, FASTQ and VCF files up to 10 MB.</small>
+        </section>
+        <section className="home-tools panel"><div className="eyebrow">EXPLORE</div><Link href="/dictionary"><span>01</span><div><strong>Biology dictionary</strong><small>Browse the reference library</small></div><b>→</b></Link><Link href="/science-assistant"><span>02</span><div><strong>Science assistant</strong><small>Ask a science question</small></div><b>→</b></Link><Link href="/lab"><span>03</span><div><strong>Open Lab</strong><small>Explore the learning tools</small></div><b>→</b></Link>
+        </section>
+        <p className="home-guidelines">Keep discussions respectful and evidence-led. Share only data you have permission to share; don’t upload personal, patient-identifiable, or confidential information.</p>
+      </aside>
+    </div>
+  </main>;
 }

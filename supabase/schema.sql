@@ -102,6 +102,33 @@ for insert to authenticated with check (
   )
 );
 
+-- Private file sharing for the two participants in an existing conversation.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'member-data-transfers', 'member-data-transfers', false, 10485760,
+  array['text/csv','text/tab-separated-values','application/json','text/plain',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']::text[]
+)
+on conflict (id) do update set public=false, file_size_limit=10485760, allowed_mime_types=excluded.allowed_mime_types;
+
+create policy "Conversation members can read shared data files" on storage.objects
+for select to authenticated using (
+  bucket_id='member-data-transfers' and array_length(storage.foldername(name),1)>=3
+  and public.is_conversation_member(((storage.foldername(name))[1])::uuid)
+);
+create policy "Members can upload data to their conversations" on storage.objects
+for insert to authenticated with check (
+  bucket_id='member-data-transfers' and array_length(storage.foldername(name),1)>=3
+  and (storage.foldername(name))[2]=(select auth.uid())::text
+  and public.is_conversation_member(((storage.foldername(name))[1])::uuid)
+);
+create policy "Senders can remove their own shared data files" on storage.objects
+for delete to authenticated using (
+  bucket_id='member-data-transfers' and array_length(storage.foldername(name),1)>=3
+  and (storage.foldername(name))[2]=(select auth.uid())::text
+  and public.is_conversation_member(((storage.foldername(name))[1])::uuid)
+);
+
 -- Create or return a one-to-one conversation without letting clients add
 -- themselves to conversations or enroll other members.
 create function public.start_private_conversation(recipient_id uuid)
