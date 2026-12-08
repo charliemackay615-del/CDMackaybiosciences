@@ -109,9 +109,9 @@ export default function Messages() {
     }
     const { data, error } = await supabase.from("private_messages")
       .select("id,conversation_id,sender_id,body,created_at")
-      .eq("conversation_id", conversationId).order("created_at", { ascending: true }).limit(200);
+      .eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(200);
     if (error) throw error;
-    setMessages((data || []) as Message[]);
+    setMessages(((data || []) as Message[]).reverse());
   }, [supabase]);
 
   useEffect(() => {
@@ -141,22 +141,22 @@ export default function Messages() {
       if (active) setLoading(false);
     }
     start().catch((error: Error) => {
-      if (active) { setNotice(error.message || "Your inbox could not be loaded."); setLoading(false); }
+      if (active) { setNotice("Your inbox couldn’t be loaded. Please refresh the page and try again."); setLoading(false); }
     });
     return () => { active = false; };
   }, [loadInbox, supabase]);
 
   useEffect(() => {
     if (!activeId) { setMessages([]); return; }
-    loadMessages(activeId).catch((error: Error) => setNotice(error.message || "Messages could not be loaded."));
+    loadMessages(activeId).catch(() => setNotice("Messages couldn’t be loaded. Please refresh the page and try again."));
   }, [activeId, loadMessages]);
 
   useEffect(() => {
     if (!supabase || !userId) return;
     const channel = supabase.channel(`private-inbox-${userId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "private_messages" }, () => {
-        loadInbox(userId).catch((error: Error) => setNotice(error.message));
-        if (activeId) loadMessages(activeId).catch((error: Error) => setNotice(error.message));
+        loadInbox(userId).catch(() => setNotice("Your inbox couldn’t be refreshed. Please reload the page."));
+        if (activeId) loadMessages(activeId).catch(() => setNotice("Messages couldn’t be refreshed. Please reload the page."));
       }).subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [activeId, loadInbox, loadMessages, supabase, userId]);
@@ -174,7 +174,7 @@ export default function Messages() {
       setActiveId(id);
       setRecipientId("");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "The conversation could not be opened.");
+      setNotice("The conversation couldn’t be opened. Please try again.");
     } finally {
       setStarting(false);
     }
@@ -197,7 +197,7 @@ export default function Messages() {
       await loadMessages(activeId);
       await loadInbox(userId);
     } catch (sendError) {
-      setNotice(sendError instanceof Error ? sendError.message : "Your message could not be sent.");
+      setNotice("Your message couldn’t be sent. Please try again.");
     } finally {
       setSending(false);
     }

@@ -14,7 +14,7 @@ type Entry = {
   art: "virus" | "bacteria" | "fungus" | "parasite" | "disease";
 };
 
-const reviewedOn = "8 December 2026";
+const updatedOn = "8 December 2026";
 const ncbi = (id: string, label: string): Source => ({ label, url: `https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${id}` });
 const ictv: Source = { label: "ICTV current virus taxonomy", url: "https://ictv.global/taxonomy" };
 
@@ -67,7 +67,7 @@ export default function Dictionary() {
   return <main className="dictionary-page">
     <div className="dictionary-intro">
       <div><div className="eyebrow">OPEN SCIENCE REFERENCE</div><h2>Biology &amp; disease dictionary</h2><p className="muted">Explore organisms, diseases and how scientists classify them.</p></div>
-      <div className="dictionary-count"><strong>{entries.length}</strong><span>curated entries</span></div>
+      <div className="dictionary-count"><strong>{entries.length}</strong><span>starter entries</span></div>
     </div>
     <div className="notice safe dictionary-disclaimer"><strong>Learning resource.</strong> Summaries are for education and are not medical advice. Sources and taxonomy are linked for checking; a qualified subject expert has not yet formally reviewed this collection.</div>
     <section className="panel dictionary-controls" aria-label="Dictionary filters">
@@ -78,12 +78,12 @@ export default function Dictionary() {
     <p className="dictionary-results" aria-live="polite">Showing <strong>{list.length}</strong> of {entries.length} entries</p>
     {list.length ? <div className="dictionary-grid">{list.map((entry) => <article className="panel dictionary-entry" key={entry.name}>
       <Illustration type={entry.art}/>
-      <div className="dictionary-entry-body"><div className="dictionary-entry-meta"><span className={`kind-pill kind-${entry.art}`}>{entry.kind}</span><span className="review-pill"><span aria-hidden="true">✓</span> Sources checked</span></div>
+      <div className="dictionary-entry-body"><div className="dictionary-entry-meta"><span className={`kind-pill kind-${entry.art}`}>{entry.kind}</span><span className="review-pill"><span aria-hidden="true">↗</span> References linked</span></div>
         <h3>{entry.name}</h3><p>{entry.description}</p>
-        <details><summary>Taxonomy, sources &amp; notes</summary><div className="entry-detail"><h4>Taxonomic placement</h4><p className="taxonomy-line">{entry.taxonomy}</p><a href={entry.taxonomySource.url} target="_blank" rel="noreferrer">{entry.taxonomySource.label} ↗</a>{entry.note && <p className="taxonomy-note">{entry.note}</p>}<h4>References</h4><ul>{entry.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul><div className="entry-updated">Source check date <time dateTime="2026-12-08">{reviewedOn}</time></div></div></details>
+        <details><summary>Taxonomy, sources &amp; notes</summary><div className="entry-detail"><h4>Taxonomic placement</h4><p className="taxonomy-line">{entry.taxonomy}</p><a href={entry.taxonomySource.url} target="_blank" rel="noreferrer">{entry.taxonomySource.label} ↗</a>{entry.note && <p className="taxonomy-note">{entry.note}</p>}<h4>References</h4><ul>{entry.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a></li>)}</ul><div className="entry-updated">Entry updated <time dateTime="2026-12-08">{updatedOn}</time></div></div></details>
       </div>
     </article>)}</div> : <div className="panel dictionary-empty"><h3>No entries found</h3><p className="muted">Try a different search or choose another group.</p><button type="button" className="btn alt" onClick={() => { setQuery(""); setKind("All"); }}>Clear filters</button></div>}
-    <section className="dictionary-about"><div><span className="eyebrow">ABOUT THE COLLECTION</span><h3>A growing, checked reference</h3><p>Each entry links to an authoritative health or taxonomy source. Taxonomy can change as scientific classifications are revised, so follow the linked record for the newest accepted name.</p></div><div className="dictionary-legend"><span><b className="legend-dot dot-blue"/>Taxonomy links</span><span><b className="legend-dot dot-teal"/>Health authority references</span><span><b className="legend-dot dot-gold"/>Site-created illustrations</span></div></section>
+    <section className="dictionary-about"><div><span className="eyebrow">ABOUT THE COLLECTION</span><h3>A starter reference set</h3><p>Each entry links to a health or taxonomy source for further reading. Taxonomy can change as scientific classifications are revised, so follow the linked record for the newest accepted name.</p></div><div className="dictionary-legend"><span><b className="legend-dot dot-blue"/>Taxonomy links</span><span><b className="legend-dot dot-teal"/>Health authority references</span><span><b className="legend-dot dot-gold"/>Site-created illustrations</span></div></section>
     <p className="dictionary-image-note">Illustrations are original decorative SVG artwork created for this site; they are schematic and not to scale. No third-party image is embedded.</p>
   </main>;
 }

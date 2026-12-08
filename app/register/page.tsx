@@ -1,9 +1,51 @@
- "use client";
-import { useState } from "react";
+"use client";
+
+import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-export default function Register(){
- const [name,setName]=useState("");const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [msg,setMsg]=useState("");
- async function submit(e:React.FormEvent){e.preventDefault();if(!isSupabaseConfigured()){setMsg("Membership registration is not set up yet. Please try again later.");return}const s=createClient();const {error}=await s.auth.signUp({email,password,options:{data:{display_name:name}}});setMsg(error?.message||"Registration received. Check your email to confirm your account, then sign in.");}
- return <main><section className="panel stack"><h2>Create your membership</h2><p className="muted">Members receive access to the interactive learning tools and community features.</p><form onSubmit={submit}><label>Display name</label><input required maxLength={60} value={name} onChange={e=>setName(e.target.value)}/><label>Email</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/><label>Password (minimum 12 characters)</label><input type="password" minLength={12} required value={password} onChange={e=>setPassword(e.target.value)}/><button>Create account</button></form><p>{msg}</p><p>Already registered? <Link href="/login">Sign in</Link></p></section></main>
+
+export default function Register() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (creating) return;
+    if (!isSupabaseConfigured()) { setMessage("Membership registration is temporarily unavailable. Please try again later."); return; }
+    setCreating(true);
+    setMessage("");
+    try {
+      const { error } = await createClient().auth.signUp({
+        email: email.trim(),
+        password,
+        options: { data: { display_name: name.trim() } }
+      });
+      setMessage(error?.message || "Registration received. Check your email for a confirmation link, then sign in.");
+    } catch {
+      setMessage("We couldn’t create your account just now. Please check your connection and try again.");
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  return <main>
+    <section className="panel stack auth-card">
+      <div className="eyebrow">JOIN THE COMMUNITY</div><h2>Create your membership</h2>
+      <p className="muted">Join discussions, share science updates, and exchange files privately with other members.</p>
+      <form onSubmit={submit}>
+        <label htmlFor="register-name">Display name</label>
+        <input id="register-name" autoComplete="name" maxLength={60} required value={name} onChange={(event) => setName(event.target.value)} />
+        <label htmlFor="register-email">Email address</label>
+        <input id="register-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+        <label htmlFor="register-password">Password <span className="field-hint">(at least 12 characters)</span></label>
+        <input id="register-password" type="password" autoComplete="new-password" minLength={12} required value={password} onChange={(event) => setPassword(event.target.value)} />
+        <button type="submit" disabled={creating}>{creating ? "Creating account…" : "Create account"}</button>
+      </form>
+      {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
+      <p className="auth-switch">Already a member? <Link href="/login">Sign in</Link></p>
+    </section>
+  </main>;
 }
