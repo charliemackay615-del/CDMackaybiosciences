@@ -5,6 +5,7 @@ export const metadata = {
   title: "CDMackaybiosciences | Open Science",
   description: "A biology learning and peer community for students and early career researchers. Explore science resources, follow research, ask questions, and connect with members.",
   alternates: { canonical: "/" },
+  verification: { google: "kvUkRhkFw5oukNzhDQxvPz9mZ4Gdbb5O_o6WUZJrd74" },
   openGraph: {
     type: "website",
     url: "https://cd-mackaybiosciences.vercel.app/",
