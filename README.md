@@ -5,7 +5,7 @@ Public science learning site with registered-member features, built with Next.js
 ## Included features
 
 - Responsive public homepage and searchable biology and disease dictionary with category filters, linked taxonomy, dated source checks and original schematic illustrations
-- AI science assistant for chemistry equations, bonds and general science explanations (requires a server-side OpenAI API key)
+- AI science assistant for chemistry equations, bonds and general science explanations (uses Vercel AI Gateway; no OpenAI account or production secret required)
 - Supabase email/password registration and login
 - Member dashboard and profile records
 - Member Open Lab with RNA-seq workflow explanations and a synthetic sequence-composition calculator
@@ -26,7 +26,7 @@ The existing Supabase project already has the base schema. Apply `supabase/migra
 
 ## Local development
 
-1. Copy `.env.example` to `.env.local` and add the Supabase project URL, browser-safe publishable key and server-side `OPENAI_API_KEY` if using the AI assistant.
+1. Copy `.env.example` to `.env.local` and add the Supabase project URL and browser-safe publishable key. Local AI assistant use also needs a private Vercel AI Gateway key; the deployed Vercel site uses its OIDC token automatically.
 2. Install dependencies with `npm install`.
 3. Run locally with `npm run dev`.
 4. Vercel deploys website changes from the connected GitHub branch.
@@ -40,7 +40,7 @@ For a fresh Supabase project, run `supabase/schema.sql` in the SQL Editor. For t
 - Arrange formal subject-expert review of the current dictionary and establish an editorial workflow for ongoing content, taxonomy and source updates. Current entries are source-checked, but have not yet received formal expert review.
 - Add privacy notice, terms, community rules, cookie policy, retention/deletion process and UK GDPR review.
 - The Open Lab is educational and does not provide operational pathogen handling, culturing or modification instructions.
-- Set `OPENAI_API_KEY` in the hosting provider's encrypted environment variables to enable the science assistant in production. Without it, the assistant displays setup guidance and does not send questions to an AI provider.
+- The deployed science assistant uses the `deepseek/deepseek-v4.1-flash-1017` model through Vercel AI Gateway. Vercel documents a monthly free credit for eligible use; additional credits are optional purchases. If the free allowance or model limit is reached, the assistant may pause until later. Questions are sent to the AI provider, so users should not enter personal or confidential information.
 
 ## Security notes
 

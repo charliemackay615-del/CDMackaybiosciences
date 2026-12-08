@@ -9,8 +9,9 @@ Safety: Keep chemistry and biology educational and non-operational. Do not provi
 type Turn = { role: "user" | "assistant"; content: string };
 
 export async function POST(request: Request) {
-  if (!process.env.OPENAI_API_KEY) {
-    return NextResponse.json({ error: "The science assistant is not connected yet. The site owner needs to add an AI key in the website hosting settings." }, { status: 503 });
+  const gatewayToken = request.headers.get("x-vercel-oidc-token") || process.env.AI_GATEWAY_API_KEY;
+  if (!gatewayToken) {
+    return NextResponse.json({ error: "The science assistant is available on the live website. For local development, add an AI Gateway key to your private environment settings." }, { status: 503 });
   }
 
   const length = Number(request.headers.get("content-length") || 0);
@@ -35,11 +36,11 @@ export async function POST(request: Request) {
   if (messages[messages.length - 1].role !== "user") return NextResponse.json({ error: "Please send a question to continue." }, { status: 400 });
 
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch("https://ai-gateway.vercel.sh/v1/responses", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${gatewayToken}` },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+        model: "deepseek/deepseek-v4.1-flash-1017",
         instructions,
         input: messages.map(({ role, content }) => ({ role, content })),
         max_output_tokens: 900,
@@ -48,8 +49,8 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(45_000)
     });
     if (!response.ok) {
-      console.error("Science assistant provider returned status", response.status);
-      return NextResponse.json({ error: "The assistant couldn’t answer just now. Please try again in a moment." }, { status: 502 });
+      console.error("Science assistant gateway returned status", response.status);
+      return NextResponse.json({ error: response.status === 429 ? "The assistant has reached its current free usage limit. Please try again later." : "The assistant couldn’t answer just now. Please try again in a moment." }, { status: response.status === 429 ? 429 : 502 });
     }
     const data = await response.json();
     const answer = typeof data.output_text === "string" ? data.output_text.trim() : "";
