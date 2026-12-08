@@ -18,6 +18,7 @@ type ProfileFields = {
   website: string;
 };
 type Profile = ProfileFields & { role: string; created_at: string; avatar_path: string | null };
+type MemberSearchResult = { id: string; display_name: string; job_title: string | null; institution: string | null; avatar_path: string | null };
 const blankProfile: ProfileFields = {
   display_name: "", job_title: "", grades: "", institution: "", biography: "",
   research_interests: "", location: "", website: "",
@@ -34,6 +35,11 @@ export default function Members() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [searchResults, setSearchResults] = useState<MemberSearchResult[]>([]);
+  const [searchAvatarUrls, setSearchAvatarUrls] = useState<Record<string, string>>({});
+  const [searchMessage, setSearchMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -156,12 +162,60 @@ export default function Members() {
     else location.href = "/";
   }
 
+  async function searchMembers(event: FormEvent) {
+    event.preventDefault();
+    const term = searchTerm.trim();
+    if (!supabase) return;
+    if (term.length < 2) { setSearchResults([]); setSearchAvatarUrls({}); setSearchMessage("Enter at least two characters to search."); return; }
+    setSearching(true); setSearchMessage(""); setSearchResults([]); setSearchAvatarUrls({});
+    try {
+      const columns = "id,display_name,job_title,institution,avatar_path";
+      const pattern = `%${term}%`;
+      const [byName, byJob, byInstitution] = await Promise.all([
+        supabase.from("profiles").select(columns).ilike("display_name", pattern).limit(30),
+        supabase.from("profiles").select(columns).ilike("job_title", pattern).limit(30),
+        supabase.from("profiles").select(columns).ilike("institution", pattern).limit(30),
+      ]);
+      if (byName.error || byJob.error || byInstitution.error) throw new Error("Search unavailable");
+      const unique = new Map<string, MemberSearchResult>();
+      for (const item of [...(byName.data || []), ...(byJob.data || []), ...(byInstitution.data || [])]) unique.set(item.id, item as MemberSearchResult);
+      const results = [...unique.values()].sort((a, b) => a.display_name.localeCompare(b.display_name)).slice(0, 30);
+      setSearchResults(results);
+      if (results.length) {
+        const paths = results.map((item) => item.avatar_path).filter((path): path is string => Boolean(path));
+        if (paths.length) {
+          const { data: signed } = await supabase.storage.from(PROFILE_BUCKET).createSignedUrls(paths, 3600);
+          setSearchAvatarUrls(Object.fromEntries((signed || []).filter((item) => item.path && item.signedUrl).map((item) => [item.path, item.signedUrl] as const)));
+        }
+      }
+      setSearchMessage(results.length ? `${results.length} member${results.length === 1 ? "" : "s"} found.` : "No members found. Try a different name or term.");
+    } catch {
+      setSearchMessage("Member search is temporarily unavailable. Please try again.");
+    } finally { setSearching(false); }
+  }
+
   const shownAvatar = photoPreview || (removePhoto ? "" : avatarUrl);
   return <main className="member-page">
     <div className="page-heading"><div><div className="eyebrow">MEMBER SPACE</div><h2>Your profile</h2><p className="muted">Add as much or as little as you like. Profile details are optional.</p></div></div>
     {loading && <section className="panel">Loading your account…</section>}
     {!loading && message && <p className="notice" role="status" aria-live="polite">{message}</p>}
     {!loading && profile && <>
+      <section className="panel member-search" aria-labelledby="member-search-title">
+        <div><div className="eyebrow">COMMUNITY DIRECTORY</div><h3 id="member-search-title">Find members</h3><p className="muted">Search by display name, job title, or organisation.</p></div>
+        <form className="member-search-form" onSubmit={searchMembers} role="search">
+          <label className="visually-hidden" htmlFor="member-search-input">Search members</label>
+          <input id="member-search-input" type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Name, role, or organisation" maxLength={100} />
+          <button type="submit" disabled={searching}>{searching ? "Searching…" : "Search members"}</button>
+        </form>
+        {searchMessage && <p className="member-search-message" role="status" aria-live="polite">{searchMessage}</p>}
+        {searchResults.length > 0 && <ul className="member-search-results" aria-label="Member search results">
+          {searchResults.map((item) => <li key={item.id}><Link href={`/members/${item.id}`}>
+            <span className="member-search-avatar" aria-hidden="true">{item.avatar_path && searchAvatarUrls[item.avatar_path] ? <img src={searchAvatarUrls[item.avatar_path]} alt="" /> : (item.display_name || "M").slice(0, 1).toUpperCase()}</span>
+            <span className="member-search-result-copy"><strong>{item.display_name}</strong>{item.job_title && <small>{item.job_title}</small>}{item.institution && <small>{item.institution}</small>}</span><span className="member-search-arrow" aria-hidden="true">→</span>
+          </Link></li>)}
+        </ul>}
+        <p className="member-search-privacy">Only members’ public profile details appear here. Email addresses and private contact details aren’t shown.</p>
+      </section>
       {profile.role === "admin" && <p className="admin-badge">Administrator</p>}
       <form className="panel profile-editor" onSubmit={saveProfile}>
         <section className="profile-photo-section" aria-labelledby="profile-photo-title">
