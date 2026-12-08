@@ -2,7 +2,7 @@ import "./globals.css";
 import Link from "next/link";
 export const metadata = {
   title: "CDMackaybiosciences | Open Science",
-  description: "A science-led learning, reference and research community platform."
+  description: "A biology learning and peer community for students and early career researchers. Explore science resources, follow research, ask questions, and connect with members."
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><body>

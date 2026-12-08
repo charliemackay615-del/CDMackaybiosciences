@@ -81,15 +81,13 @@ export default function Home() {
 
   return <main className="home-page">
     <section className="home-banner">
-      <div><div className="eyebrow">CDMACKAY BIOSCIENCES · MEMBER SPACE</div><h1>Science moves forward<br />when we share.</h1>
-        <p>Share a discovery, ask a question, and exchange research data with the community.</p></div>
-      {!userId && <div className="home-banner-actions"><Link className="btn" href="/login">Sign in</Link><Link className="btn alt" href="/register">Join the community</Link></div>}
+      <div><div className="eyebrow">FOR BIOLOGY STUDENTS &amp; EARLY CAREER RESEARCHERS</div><h1>Find your next step<br />in biology.</h1>
+        <p>Build your knowledge, follow new discoveries, ask better questions, and connect with a science-minded community—from your studies into your research career.</p></div>
+      {!userId && <div className="home-banner-actions"><Link className="btn" href="/register">Join the community</Link><Link className="btn alt" href="/login">Sign in</Link></div>}
     </section>
 
     {!userId && <div className="notice safe">The member feed is private. Sign in to see updates and share with the community.</div>}
     {notice && <div className="notice" role="status">{notice}</div>}
-
-    <ScienceNews />
 
     <div className="home-columns">
       <section className="feed-column" aria-label="Member updates">
@@ -124,5 +122,17 @@ export default function Home() {
         <p className="home-guidelines">Keep discussions respectful and evidence-led. Share only data you have permission to share; don’t upload personal, patient-identifiable, or confidential information.</p>
       </aside>
     </div>
+
+    <section className="audience-pathways" aria-labelledby="pathways-title">
+      <div className="audience-pathways-heading"><div className="eyebrow">LEARN · EXPLORE · CONNECT</div><h2 id="pathways-title">Made for your next step in science</h2><p>Whether you’re revising a concept or starting your research journey, find a useful place to begin.</p></div>
+      <div className="audience-pathways-grid">
+        <Link className="audience-pathway panel" href="/dictionary"><span>01 · LEARN</span><h3>Make difficult concepts clearer</h3><p>Explore biology terms and use the science assistant to work through questions and ideas.</p><b>Explore learning tools <i aria-hidden="true">→</i></b></Link>
+        <a className="audience-pathway panel" href="#science-news-title"><span>02 · DISCOVER</span><h3>Keep up with new research</h3><p>Scan a daily selection of science headlines and follow links back to the original sources.</p><b>See science news <i aria-hidden="true">→</i></b></a>
+        <Link className="audience-pathway panel" href="/community"><span>03 · CONNECT</span><h3>Learn alongside your peers</h3><p>Join discussions, share questions, and exchange research updates with members.</p><b>Visit the community <i aria-hidden="true">→</i></b></Link>
+      </div>
+      <p className="audience-pathways-note">A learning and peer-exchange space. Check scientific claims against original sources and seek guidance from your educators or research supervisors.</p>
+    </section>
+
+    <ScienceNews />
   </main>;
 }

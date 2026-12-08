@@ -35,7 +35,8 @@ export default function Register() {
   return <main>
     <section className="panel stack auth-card">
       <div className="eyebrow">JOIN THE COMMUNITY</div><h2>Create your membership</h2>
-      <p className="muted">Join discussions, share science updates, and exchange files privately with other members.</p>
+      <p className="muted">Meet biology students and early career researchers. Join discussions, share research updates, and exchange files privately with other members.</p>
+      <p className="field-hint">No grades, job title, or academic profile details are required. You can add those later if you choose.</p>
       <form onSubmit={submit}>
         <label htmlFor="register-name">Display name</label>
         <input id="register-name" autoComplete="name" maxLength={60} required value={name} onChange={(event) => setName(event.target.value)} />
