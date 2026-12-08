@@ -29,6 +29,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [notice, setNotice] = useState("");
+  const [shareNotice, setShareNotice] = useState("");
 
   const loadFeed = useCallback(async () => {
     if (!supabase) { setLoading(false); return; }
@@ -83,12 +84,28 @@ export default function Home() {
     else setPosts((current) => current.filter((post) => post.id !== postId));
   }
 
+  async function shareSite() {
+    const shareData = {
+      title: "CDMackaybiosciences",
+      text: "A biology learning and peer community for students and early career researchers.",
+      url: "https://cd-mackaybiosciences.vercel.app/",
+    };
+    if (navigator.share) {
+      try { await navigator.share(shareData); setShareNotice("Thanks for sharing the site."); }
+      catch (error) { if (error instanceof Error && error.name !== "AbortError") setShareNotice("The share option isn’t available right now."); }
+      return;
+    }
+    try { await navigator.clipboard.writeText(shareData.url); setShareNotice("Site link copied. Share it with a biology student or research colleague."); }
+    catch { setShareNotice("Copy this link to share the site: " + shareData.url); }
+  }
+
   return <main className="home-page">
     <section className="home-banner">
       <div><div className="eyebrow">FOR BIOLOGY STUDENTS &amp; EARLY CAREER RESEARCHERS</div><h1>Find your next step<br />in biology.</h1>
         <p>Build your knowledge, follow new discoveries, ask better questions, and connect with a science-minded community—from your studies into your research career.</p></div>
-      {!userId && <div className="home-banner-actions"><Link className="btn" href="/register">Join the community</Link><Link className="btn alt" href="/login">Sign in</Link></div>}
+      <div className="home-banner-actions">{!userId && <><Link className="btn" href="/register">Join the community</Link><Link className="btn alt" href="/login">Sign in</Link></>}<button className="btn alt home-share-button" type="button" onClick={() => void shareSite()}>Share site</button></div>
     </section>
+    {shareNotice && <p className="home-share-notice" role="status" aria-live="polite">{shareNotice}</p>}
 
     {!userId && <div className="notice safe">You’re viewing updates members chose to share publicly. Sign in to post and see the full member feed.</div>}
     {notice && <div className="notice" role="status">{notice}</div>}

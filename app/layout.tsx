@@ -1,8 +1,22 @@
 import "./globals.css";
 import Link from "next/link";
 export const metadata = {
+  metadataBase: new URL("https://cd-mackaybiosciences.vercel.app"),
   title: "CDMackaybiosciences | Open Science",
-  description: "A biology learning and peer community for students and early career researchers. Explore science resources, follow research, ask questions, and connect with members."
+  description: "A biology learning and peer community for students and early career researchers. Explore science resources, follow research, ask questions, and connect with members.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "https://cd-mackaybiosciences.vercel.app/",
+    siteName: "CDMackaybiosciences",
+    title: "Biology learning and community | CDMackaybiosciences",
+    description: "Explore biology resources, follow science news, ask questions, and connect with students and early career researchers.",
+  },
+  twitter: {
+    card: "summary",
+    title: "Biology learning and community | CDMackaybiosciences",
+    description: "Explore biology resources, follow science news, ask questions, and connect with students and early career researchers.",
+  },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><body>

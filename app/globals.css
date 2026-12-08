@@ -62,3 +62,4 @@ footer{background:var(--navy);color:#c6d9df;text-align:center;padding:25px;font-
 @media(max-width:600px){.member-search-form{grid-template-columns:1fr}.member-search-form button{justify-self:start}.member-search-results{grid-template-columns:1fr}}
 .profile-file-button input{padding:0;border:0;background:transparent}
 .public-post-toggle{display:flex;align-items:flex-start;gap:8px;color:var(--navy);font-size:12px;font-weight:650}.public-post-toggle input{flex:0 0 auto;width:16px;height:16px;margin:1px 0 0;accent-color:var(--blue)}.public-post-hint{margin:-7px 0 8px 24px;color:var(--muted);font-size:10px;line-height:1.5}.public-post-badge{display:inline-flex;align-items:center;width:max-content;padding:3px 7px;border-radius:999px;background:#e8f4ef;color:#397466;font-size:9px;font-weight:700}
+.home-share-button{cursor:pointer}.home-share-notice{margin:8px 4px;color:#386c67;font-size:12px}
