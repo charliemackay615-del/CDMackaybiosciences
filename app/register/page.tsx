@@ -8,6 +8,7 @@ export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [message, setMessage] = useState("");
   const [creating, setCreating] = useState(false);
 
@@ -42,7 +43,10 @@ export default function Register() {
         <input id="register-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
         <label htmlFor="register-password">Password <span className="field-hint">(at least 12 characters)</span></label>
         <input id="register-password" type="password" autoComplete="new-password" minLength={12} required value={password} onChange={(event) => setPassword(event.target.value)} />
-        <button type="submit" disabled={creating}>{creating ? "Creating account…" : "Create account"}</button>
+        <label className="terms-consent"><input type="checkbox" required checked={acceptedTerms} onChange={(event) => setAcceptedTerms(event.target.checked)} />
+          <span>I agree to the <Link href="/terms" target="_blank">Terms and community rules</Link> and have read the <Link href="/privacy" target="_blank">Privacy notice</Link>.</span>
+        </label>
+        <button type="submit" disabled={creating || !acceptedTerms}>{creating ? "Creating account…" : "Create account"}</button>
       </form>
       {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
       <p className="auth-switch">Already a member? <Link href="/login">Sign in</Link></p>

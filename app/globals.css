@@ -32,3 +32,16 @@ footer{background:var(--navy);color:#c6d9df;text-align:center;padding:25px;font-
 :focus-visible{outline:3px solid #f0b84b;outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.58}
 .auth-card h2{margin:4px 0}.auth-card form{margin-top:18px}.auth-card form label{display:block;margin-top:12px}.auth-card form input{margin:5px 0 8px}.auth-card form button{margin-top:8px}.auth-card .field-hint{font-weight:400;color:var(--muted)}.auth-message{padding:11px 13px;border-radius:9px;background:#f2f7f7;color:#385660;font-size:13px}.auth-switch{margin:18px 0 0;color:var(--muted);font-size:13px}.community-page{max-width:900px}.community-composer{margin-bottom:16px}.community-posts{display:grid;gap:11px}.lab-page{max-width:1120px}.lab-grid{align-items:stretch}.lab-grid .tile{height:100%}.lab-grid .tile>p{line-height:1.7}.lab-grid label{display:block;margin-top:10px}.lab-grid select,.lab-grid textarea{margin-top:5px}.lab-concepts .muted{margin-top:17px}.lab-result{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:#f1f7f7;color:#294b55;font:13px/1.65 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
 .member-dashboard h3{margin:5px 0;font:700 24px Manrope;color:var(--navy)}.member-dashboard>p{color:var(--muted)}.admin-badge{display:inline-block;padding:4px 9px;border-radius:999px;background:#eaf3f3;color:#28606a;font-size:11px;font-weight:700}.member-dashboard .member-actions{margin-top:18px}
+
+/* Privacy, terms and account consent */
+.policy-page{max-width:860px;margin:0 auto;padding:44px 24px 64px;color:var(--ink)}
+.policy-page>h1{margin:8px 0 6px;font:800 clamp(30px,5vw,48px)/1.12 Manrope;color:var(--navy);letter-spacing:-.04em}
+.policy-page>section{padding:22px 0;border-bottom:1px solid rgba(27,68,61,.12);line-height:1.7}
+.policy-page>section h2{margin:0 0 8px;font:700 20px Manrope;color:var(--navy)}
+.policy-page>section p{margin:8px 0}
+.policy-page ul{padding-left:22px}.policy-page li{margin:7px 0}.policy-page a,.terms-consent a{color:#176d68;text-decoration:underline;text-underline-offset:3px}
+.policy-related{padding:20px 0 4px;font-weight:700}
+.footer-links{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:14px}.footer-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.terms-consent{display:flex!important;align-items:flex-start;gap:10px;margin:16px 0;font-size:13px;line-height:1.5}
+.terms-consent input{width:auto;margin:4px 0 0;flex:0 0 auto}
+@media(max-width:600px){.policy-page{padding:32px 18px 48px}.footer-links{gap:12px}}

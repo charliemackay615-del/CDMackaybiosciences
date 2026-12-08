@@ -13,6 +13,7 @@ Public science learning site with registered-member features, built with Next.js
 - Authenticated community posts with Supabase Realtime refresh
 - Private one-to-one inbox with participant-based row-level security and a trusted conversation-creation function
 - Post deletion permissions for the author and administrators
+- Public privacy notice and terms with registration acknowledgement
 - Admin-only Supabase Edge Function for deleting auth users
 - SQL schema and environment-variable template
 
@@ -38,8 +39,8 @@ For a fresh Supabase project, run `supabase/schema.sql` in the SQL Editor. For t
 
 - Configure rate limiting, CAPTCHA/bot controls, abuse reporting, audit logs, backup/restore tests and a security review.
 - Add an admin dashboard for member search, role management, post moderation and invoking the delete-user Edge Function.
-- Arrange formal subject-expert review of the current dictionary and establish an editorial workflow for ongoing content, taxonomy and source updates. Current entries are source-checked, but have not yet received formal expert review.
-- Add privacy notice, terms, community rules, cookie policy, retention/deletion process and UK GDPR review.
+- Arrange formal subject-expert review of the current dictionary and establish an editorial workflow for ongoing content, taxonomy and source updates. The current collection is a starter set; it has not received independent expert review.
+- Review the published privacy notice and terms against the operator's legal identity, documented lawful bases, provider-region/transfer details and UK GDPR requirements. The current notice describes the implemented features and gives a privacy contact and deletion-request route.
 - The Open Lab is educational and does not provide operational pathogen handling, culturing or modification instructions.
 - The deployed science assistant uses the `deepseek/deepseek-v4.1-flash-1017` model through Vercel AI Gateway. Vercel documents a monthly free credit for eligible use; additional credits are optional purchases. If the free allowance or model limit is reached, the assistant may pause until later. Questions are sent to the AI provider, so users should not enter personal or confidential information.
 - Member data transfers are private files limited to conversation participants. The interface allows CSV, TSV, JSON, TXT, XLSX, FASTA, FASTQ and VCF files up to 10 MB. The data-sharing migration must be applied to the existing Supabase project.
