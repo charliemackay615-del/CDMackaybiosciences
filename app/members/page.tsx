@@ -44,8 +44,8 @@ export default function Members() {
       }
       try {
         const { data: { user }, error: authError } = await supabase.auth.getUser();
-        if (authError) throw authError;
         if (!user) { location.replace("/login"); return; }
+        if (authError) throw authError;
         const { data, error } = await supabase.from("profiles")
           .select("display_name,role,created_at,avatar_path,job_title,grades,institution,biography,research_interests,location,website")
           .eq("id", user.id).maybeSingle();
