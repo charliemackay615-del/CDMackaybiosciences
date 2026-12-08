@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ScienceNews from "./ScienceNews";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -74,6 +75,8 @@ export default function Home() {
 
     {!userId && <div className="notice safe">The member feed is private. Sign in to see updates and share with the community.</div>}
     {notice && <div className="notice" role="status">{notice}</div>}
+
+    <ScienceNews />
 
     <div className="home-columns">
       <section className="feed-column" aria-label="Member updates">
