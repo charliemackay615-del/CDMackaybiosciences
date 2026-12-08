@@ -74,17 +74,8 @@ with check (author_id = (select auth.uid()) or public.is_admin());
 
 create policy "Members can read own conversation memberships" on public.conversation_members
 for select to authenticated using (user_id = (select auth.uid()) or public.is_admin());
-create policy "Users can create conversations" on public.conversations
-for insert to authenticated with check (true);
 create policy "Participants can read conversations" on public.conversations
 for select to authenticated using (exists(select 1 from public.conversation_members cm where cm.conversation_id=id and cm.user_id=(select auth.uid())));
-create policy "Participants can add members to a conversation" on public.conversation_members
-for insert to authenticated with check (
-  user_id = (select auth.uid()) or exists(
-    select 1 from public.conversation_members cm
-    where cm.conversation_id=conversation_id and cm.user_id=(select auth.uid())
-  )
-);
 create policy "Participants can read messages" on public.private_messages
 for select to authenticated using (exists(
   select 1 from public.conversation_members cm
@@ -97,6 +88,17 @@ for insert to authenticated with check (
     where cm.conversation_id=conversation_id and cm.user_id=(select auth.uid())
   )
 );
+
+-- Grant only the table actions used by the member interface. In particular,
+-- do not allow users to enroll themselves in arbitrary private conversations.
+-- Conversation creation/member management needs a trusted RPC or Edge Function
+-- before it can be safely enabled; the private inbox UI is not yet implemented.
+grant usage on schema public to authenticated;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update on public.posts to authenticated;
+grant select on public.conversations, public.conversation_members to authenticated;
+grant select, insert on public.private_messages to authenticated;
+grant execute on function public.is_admin() to authenticated;
 
 -- Realtime: enable posts and private_messages in Supabase publication if desired.
 -- Promote your own account only after registering and verifying your email:
