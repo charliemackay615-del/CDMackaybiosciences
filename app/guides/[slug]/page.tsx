@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { guides } from "../content";
 import ShareGuide from "../ShareGuide";
 
-const siteUrl = "https://cd-mackaybiosciences.vercel.app";
+const siteUrl = "https://cdmbio.vercel.app";
 
 export function generateStaticParams() {
   return guides.map((guide) => ({ slug: guide.slug }));

@@ -20,7 +20,7 @@ Public science learning site with registered-member features, built with Next.js
 
 ## Live website
 
-- Website: https://cd-mackaybiosciences.vercel.app/
+- Website: https://cdmbio.vercel.app/
 - Source: https://github.com/charliemackay615-del/CDMackaybiosciences
 - Hosting: Vercel
 - Membership database and sign-in: Supabase

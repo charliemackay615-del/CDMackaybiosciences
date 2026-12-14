@@ -3,14 +3,14 @@ import Link from "next/link";
 import SiteNav from "./site-nav";
 import { Analytics } from "@vercel/analytics/next";
 export const metadata = {
-  metadataBase: new URL("https://cd-mackaybiosciences.vercel.app"),
+  metadataBase: new URL("https://cdmbio.vercel.app"),
   title: "Biology Learning Guides & Community | CDMbiosciences",
   description: "Source-linked biology guides, a starter dictionary, daily research headlines and a peer community for biology students and early career researchers.",
   alternates: { canonical: "/" },
   verification: { google: "kvUkRhkFw5oukNzhDQxvPz9mZ4Gdbb5O_o6WUZJrd74" },
   openGraph: {
     type: "website",
-    url: "https://cd-mackaybiosciences.vercel.app/",
+    url: "https://cdmbio.vercel.app/",
     siteName: "CDMbiosciences",
     title: "Biology learning guides and community | CDMbiosciences",
     description: "Explore source-linked biology guides, follow science news, and connect with students and early career researchers.",

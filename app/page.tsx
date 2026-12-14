@@ -61,7 +61,7 @@ export default function Home() {
     const shareData = {
       title: "CDMbiosciences",
       text: "A biology learning and peer community for students and early career researchers.",
-      url: "https://cd-mackaybiosciences.vercel.app/",
+      url: "https://cdmbio.vercel.app/",
     };
     if (navigator.share) {
       try { await navigator.share(shareData); setShareNotice("Thanks for sharing the site."); }
