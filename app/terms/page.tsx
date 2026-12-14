@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Terms and community rules | CDMackaybiosciences", description: "Rules for using the CDMackaybiosciences learning and member community site.", alternates: { canonical: "/terms" } };
+export const metadata = { title: "Terms and community rules | CDMbiosciences", description: "Rules for using the CDMbiosciences learning and member community site.", alternates: { canonical: "/terms" } };
 const updated = "8 December 2026";
 
 export default function TermsPage() {
@@ -8,7 +8,7 @@ export default function TermsPage() {
     <div className="eyebrow">SITE INFORMATION</div>
     <h1>Terms and community rules</h1>
     <p className="muted">Last updated {updated}</p>
-    <p>These terms describe the basic rules for using CDMackaybiosciences. By creating an account, you agree to follow them. If you do not agree, do not create or use a member account.</p>
+    <p>These terms describe the basic rules for using CDMbiosciences. By creating an account, you agree to follow them. If you do not agree, do not create or use a member account.</p>
     <section><h2>Educational use</h2><p>The dictionary, Open Lab and science assistant are educational resources. They are not medical advice, clinical services, laboratory services, or a substitute for qualified professional guidance. AI answers can be wrong or incomplete; independently verify important information with reliable sources.</p></section>
     <section><h2>Member conduct</h2><ul>
       <li>Use a respectful, evidence-led tone and do not harass, threaten or impersonate others.</li>

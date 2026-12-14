@@ -12,15 +12,15 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const guide = guides.find((item) => item.slug === params.slug);
-  if (!guide) return { title: "Guide not found | CDMackaybiosciences" };
+  if (!guide) return { title: "Guide not found | CDMbiosciences" };
   return {
-    title: `${guide.title} | CDMackaybiosciences`,
+    title: `${guide.title} | CDMbiosciences`,
     description: guide.description,
     alternates: { canonical: `/guides/${guide.slug}` },
     openGraph: {
       type: "article",
       url: `${siteUrl}/guides/${guide.slug}`,
-      siteName: "CDMackaybiosciences",
+      siteName: "CDMbiosciences",
       title: guide.title,
       description: guide.description,
     },

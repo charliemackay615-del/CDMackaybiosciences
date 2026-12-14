@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "CDMackaybiosciences — biology learning and peer community";
+export const alt = "CDMbiosciences — biology learning and peer community";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -13,7 +13,7 @@ export default function OpenGraphImage() {
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18, color: "#187c78", fontSize: 26, fontWeight: 700 }}>
         <span style={{ display: "flex", width: 50, height: 50, borderRadius: 16, alignItems: "center", justifyContent: "center", background: "#d3ece7", fontSize: 32 }}>✳</span>
-        CDMackaybiosciences
+        CDMbiosciences
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <div style={{ color: "#39827d", fontSize: 22, fontWeight: 700, letterSpacing: 2 }}>LEARN · EXPLORE · CONNECT</div>

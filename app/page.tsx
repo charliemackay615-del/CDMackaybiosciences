@@ -59,7 +59,7 @@ export default function Home() {
 
   async function shareSite() {
     const shareData = {
-      title: "CDMackaybiosciences",
+      title: "CDMbiosciences",
       text: "A biology learning and peer community for students and early career researchers.",
       url: "https://cd-mackaybiosciences.vercel.app/",
     };

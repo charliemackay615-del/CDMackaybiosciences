@@ -1,4 +1,4 @@
-# CDMackaybiosciences
+# CDMbiosciences
 
 Public science learning site with registered-member features, built with Next.js and Supabase.
 

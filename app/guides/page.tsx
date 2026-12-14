@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { guides } from "./content";
 
 export const metadata: Metadata = {
-  title: "Biology Guides for Students | CDMackaybiosciences",
+  title: "Biology Guides for Students | CDMbiosciences",
   description: "Clear, source-linked guides for biology students and early career researchers: reading papers, understanding PCR, and planning a first bioinformatics project.",
   alternates: { canonical: "/guides" },
 };

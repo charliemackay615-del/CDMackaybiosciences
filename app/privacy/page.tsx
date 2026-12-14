@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Privacy notice | CDMackaybiosciences", description: "How CDMackaybiosciences uses account, member, assistant and technical information.", alternates: { canonical: "/privacy" } };
+export const metadata = { title: "Privacy notice | CDMbiosciences", description: "How CDMbiosciences uses account, member, assistant and technical information.", alternates: { canonical: "/privacy" } };
 const updated = "14 December 2026";
 
 export default function PrivacyPage() {
@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <p className="muted">Last updated {updated}</p>
     <div className="notice safe"><strong>In brief:</strong> We use account details to run member features, keep posts and messages available to their intended audience, and send science-assistant questions to Vercel AI Gateway and its selected model provider. We also use Vercel Web Analytics for aggregate site-use statistics. Individual posts are public only when the author chooses to make them public. Do not submit confidential or sensitive information to the assistant.</div>
 
-    <section><h2>Who operates the site</h2><p>CDMackaybiosciences is operated by Charlie Mackay. For privacy questions, access or deletion requests, email <a href="mailto:charliemackay99@outlook.com">charliemackay99@outlook.com</a>.</p></section>
+    <section><h2>Who operates the site</h2><p>CDMbiosciences is operated by Charlie Mackay. For privacy questions, access or deletion requests, email <a href="mailto:charliemackay99@outlook.com">charliemackay99@outlook.com</a>.</p></section>
     <section><h2>Information the site uses</h2><ul>
       <li><strong>Account information:</strong> your email address, display name, account identifier and sign-in/session information. Supabase provides account authentication; the site does not display or store your password as readable text.</li>
       <li><strong>Member content:</strong> community posts, private messages, files you choose to send in a one-to-one conversation, and any optional profile photo, job title, grades or qualifications, organisation, biography, research interests, location, or website you choose to add.</li>
