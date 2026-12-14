@@ -209,7 +209,7 @@ export default function Members() {
         </ul>}
         <p className="member-search-privacy">Only members’ public profile details appear here. Email addresses and private contact details aren’t shown.</p>
       </section>
-      {profile.role === "admin" && <p className="admin-badge">Administrator</p>}
+      {profile.role === "admin" && <p className="admin-badge">Administrator · <Link href="/admin">Account administration</Link></p>}
       <section id="your-profile" aria-labelledby="your-profile-title">
       <div className="member-section-heading"><div className="eyebrow">YOUR ACCOUNT</div><h3 id="your-profile-title">Your profile</h3><p className="muted">Add as much or as little as you like. Profile details are optional.</p></div>
       <form className="panel profile-editor" onSubmit={saveProfile}>

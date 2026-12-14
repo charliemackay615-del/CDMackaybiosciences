@@ -15,6 +15,8 @@ Public science learning site with registered-member features, built with Next.js
 - Post deletion permissions for the author and administrators
 - Public privacy notice and terms with registration acknowledgement
 - Admin-only Supabase Edge Function for deleting auth users
+- Admin-only account directory with email, role and account creation date
+- Vercel Web Analytics integration for aggregate site usage statistics
 - SQL schema and environment-variable template
 
 ## Live website
@@ -38,7 +40,8 @@ For a fresh Supabase project, run `supabase/schema.sql` in the SQL Editor. For t
 ## Remaining production work
 
 - Configure rate limiting, CAPTCHA/bot controls, abuse reporting, audit logs, backup/restore tests and a security review.
-- Add an admin dashboard for member search, role management, post moderation and invoking the delete-user Edge Function.
+- Deploy `supabase/functions/admin-list-users` to the connected Supabase project with `supabase functions deploy admin-list-users`. It uses the project's `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` Edge Function secrets; the service-role key must never be placed in client code.
+- Enable Web Analytics in the Vercel project's Analytics settings. The SDK is included in the site layout; Vercel will show aggregate traffic after a deployment with Analytics enabled. It does not identify anonymous visitors by name.
 - Arrange formal subject-expert review of the current dictionary and establish an editorial workflow for ongoing content, taxonomy and source updates. The current collection is a starter set; it has not received independent expert review.
 - Review the published privacy notice and terms against the operator's legal identity, documented lawful bases, provider-region/transfer details and UK GDPR requirements. The current notice describes the implemented features and gives a privacy contact and deletion-request route.
 - The Open Lab is educational and does not provide operational pathogen handling, culturing or modification instructions.
@@ -53,3 +56,4 @@ For a fresh Supabase project, run `supabase/schema.sql` in the SQL Editor. For t
 - The inbox allows one-to-one conversations. A trusted database function creates each conversation and clients cannot add themselves to existing conversations.
 - Service-role credentials must only be configured as server-side Edge Function secrets.
 - The admin-delete function checks the caller's verified Supabase user and admin role before deleting another user.
+- The admin-list-users function independently verifies the caller and admin role before returning account emails and profile details; only the admin account sees the link to `/admin`.

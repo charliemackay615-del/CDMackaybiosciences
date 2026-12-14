@@ -1,6 +1,7 @@
 import "./globals.css";
 import Link from "next/link";
 import SiteNav from "./site-nav";
+import { Analytics } from "@vercel/analytics/next";
 export const metadata = {
   metadataBase: new URL("https://cd-mackaybiosciences.vercel.app"),
   title: "Biology Learning Guides & Community | CDMackaybiosciences",
@@ -27,5 +28,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <SiteNav />
     </header><div id="page-content" tabIndex={-1}>{children}</div>
     <footer><strong>CDMackaybiosciences</strong><br/>Open science, careful interpretation and responsible research.<br/>Educational platform — not a clinical or laboratory service.<div className="footer-links"><Link href="/privacy">Privacy notice</Link><Link href="/terms">Terms &amp; community rules</Link><a href="mailto:charliemackay99@outlook.com">Contact</a></div></footer>
+    <Analytics />
   </body></html>;
 }
