@@ -27,6 +27,7 @@ export default function Community() {
   const [avatarUrls, setAvatarUrls] = useState<Record<string, string>>({});
   const [body, setBody] = useState("");
   const [userId, setUserId] = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
@@ -34,10 +35,12 @@ export default function Community() {
 
   const loadPosts = useCallback(async () => {
     if (!supabase) { setLoading(false); return; }
+    let authenticated = false;
     try {
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
-      if (!user) { location.replace("/login"); return; }
+      if (!user) { setNeedsSignIn(true); return; }
+      authenticated = true;
       setUserId(user.id);
 
       const { data: profile, error: profileError } = await supabase.from("profiles")
@@ -58,7 +61,8 @@ export default function Community() {
       } else setAvatarUrls({});
       setError("");
     } catch {
-      setError("The community couldn’t be loaded. Please refresh the page and try again.");
+      if (!authenticated) setNeedsSignIn(true);
+      else setError("The community couldn’t be loaded. Please refresh the page and try again.");
     } finally {
       setLoading(false);
     }
@@ -100,6 +104,7 @@ export default function Community() {
     </div>
     {error && <div className="notice" role="alert">{error}</div>}
     {!supabase && <div className="notice">Member discussions aren’t available right now. Please try again later.</div>}
+    {!loading && needsSignIn && <div className="panel feed-empty"><h3>Sign in to join the conversation</h3><p>Community updates are available to registered members.</p><p><Link className="text-link" href="/login">Sign in</Link> · <Link className="text-link" href="/register">Create an account</Link></p></div>}
     {userId && <form className="feed-composer panel community-composer" onSubmit={send}>
       <label htmlFor="community-update">Share an update with members</label>
       <textarea id="community-update" value={body} onChange={(event) => setBody(event.target.value)} maxLength={4000}
