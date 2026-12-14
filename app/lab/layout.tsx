@@ -1,6 +1,6 @@
 export const metadata = {
-  title: "Open Lab Learning Tools | CDMackaybiosciences",
-  description: "Explore research methods, RNA sequencing concepts, and safe educational sequence analysis tools for biology learners.",
+  title: "Open Lab Simulations | CDMackaybiosciences",
+  description: "Explore a virtual culture growth model, an RNA-seq workflow, and a synthetic sequence composition calculator.",
   alternates: { canonical: "/lab" },
 };
 
