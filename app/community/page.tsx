@@ -100,11 +100,10 @@ export default function Community() {
     <div className="page-heading">
       <div><div className="eyebrow">MEMBER SPACE</div><h2>Community updates</h2>
         <p className="muted">Share a question, observation, or research update with fellow members.</p></div>
-      <Link className="text-link" href="/">Back to home feed</Link>
     </div>
     {error && <div className="notice" role="alert">{error}</div>}
     {!supabase && <div className="notice">Member discussions aren’t available right now. Please try again later.</div>}
-    {!loading && needsSignIn && <div className="panel feed-empty"><h3>Sign in to join the conversation</h3><p>Community updates are available to registered members.</p><p><Link className="text-link" href="/login">Sign in</Link> · <Link className="text-link" href="/register">Create an account</Link></p></div>}
+    {!loading && needsSignIn && <div className="panel feed-empty"><h3>Sign in to join the conversation</h3><p>Community updates are available to registered members. Use the account bar to sign in or create an account.</p></div>}
     {userId && <form className="feed-composer panel community-composer" onSubmit={send}>
       <label htmlFor="community-update">Share an update with members</label>
       <textarea id="community-update" value={body} onChange={(event) => setBody(event.target.value)} maxLength={4000}

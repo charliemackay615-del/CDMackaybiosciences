@@ -34,10 +34,15 @@ export default function SiteNav() {
   }
 
   return <>
-    <nav className="site-nav" aria-label="Main navigation">
-      <Link href="/">Home</Link><Link href="/guides">Student guides</Link><Link href="/dictionary">Bio Dictionary</Link><Link href="/science-assistant">Science assistant</Link><Link href="/lab">Open Lab</Link><Link href="/community">Community</Link><Link href="/members">Members</Link><Link href="/messages">Messages</Link>
-      {signedIn ? <button type="button" className="site-signout" onClick={() => void signOut()} disabled={signingOut}>{signingOut ? "Signing out…" : "Sign out"}</button> : <Link href="/login">Sign in</Link>}
-    </nav>
+    <div className="site-navigation">
+      <nav className="site-nav" aria-label="Main navigation">
+        <Link href="/">Home</Link><Link href="/guides">Student guides</Link><Link href="/dictionary">Bio Dictionary</Link><Link href="/science-assistant">Science assistant</Link><Link href="/lab">Open Lab</Link><Link href="/community">Community discussions</Link><Link href="/messages">Private messages</Link>
+      </nav>
+      <nav className="account-bar" aria-label="Account">
+        <span className="account-bar-label">ACCOUNT</span>
+        {signedIn ? <><Link href="/members">My account</Link><button type="button" onClick={() => void signOut()} disabled={signingOut}>{signingOut ? "Signing out…" : "Sign out"}</button></> : <><Link href="/login">Sign in</Link><Link href="/register">Create account</Link></>}
+      </nav>
+    </div>
     {message && <span className="site-nav-message" role="status">{message}</span>}
   </>;
 }

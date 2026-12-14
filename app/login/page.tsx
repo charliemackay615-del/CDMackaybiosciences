@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import Link from "next/link";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function Login() {
@@ -44,7 +43,6 @@ export default function Login() {
         <button type="submit" disabled={signingIn}>{signingIn ? "Signing in…" : "Sign in"}</button>
       </form>
       {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
-      <p className="auth-switch">New to the community? <Link href="/register">Create an account</Link></p>
     </section>
   </main>;
 }

@@ -50,7 +50,6 @@ export default function Register() {
         <button type="submit" disabled={creating || !acceptedTerms}>{creating ? "Creating account…" : "Create account"}</button>
       </form>
       {message && <p className="auth-message" role="status" aria-live="polite">{message}</p>}
-      <p className="auth-switch">Already a member? <Link href="/login">Sign in</Link></p>
     </section>
   </main>;
 }

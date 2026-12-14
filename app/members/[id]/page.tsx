@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
@@ -15,7 +14,6 @@ export default function MemberProfilePage() {
   const params = useParams<{ id: string }>();
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [avatarUrl, setAvatarUrl] = useState("");
-  const [ownProfile, setOwnProfile] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -32,7 +30,7 @@ export default function MemberProfilePage() {
       if (!active) return;
       if (profileError || !data) setError("This member profile couldn’t be found.");
       else {
-        setProfile(data as PublicProfile); setOwnProfile(user.id === data.id);
+        setProfile(data as PublicProfile);
         if (data.avatar_path) {
           const { data: signed } = await supabase.storage.from("member-profile-images").createSignedUrl(data.avatar_path, 3600);
           if (active && signed?.signedUrl) setAvatarUrl(signed.signedUrl);
@@ -44,7 +42,7 @@ export default function MemberProfilePage() {
   }, [params.id]);
 
   return <main className="member-page">
-    <div className="page-heading"><div><div className="eyebrow">MEMBER SPACE</div><h2>Member profile</h2></div><Link className="text-link" href="/community">Back to community</Link></div>
+    <div className="page-heading"><div><div className="eyebrow">MEMBER SPACE</div><h2>Member profile</h2></div></div>
     {loading && <section className="panel">Loading profile…</section>}
     {error && <div className="notice" role="status">{error}</div>}
     {profile && <article className="panel public-profile">
@@ -55,7 +53,6 @@ export default function MemberProfilePage() {
           {!profile.job_title && profile.institution && <p className="public-profile-title">{profile.institution}</p>}
           {profile.location && <p className="public-profile-location">{profile.location}</p>}
         </div>
-        {ownProfile && <Link className="btn alt" href="/members">Edit profile</Link>}
       </div>
       {profile.biography && <section className="public-profile-section"><h2>About</h2><p>{profile.biography}</p></section>}
       <div className="public-profile-details">

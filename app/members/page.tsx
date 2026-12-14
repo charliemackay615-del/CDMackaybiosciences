@@ -155,13 +155,6 @@ export default function Members() {
     } finally { setSaving(false); }
   }
 
-  async function signOut() {
-    if (!supabase) return;
-    const { error } = await supabase.auth.signOut();
-    if (error) setMessage("We couldn’t sign you out just now. Please try again.");
-    else location.href = "/";
-  }
-
   async function searchMembers(event: FormEvent) {
     event.preventDefault();
     const term = searchTerm.trim();
@@ -198,19 +191,7 @@ export default function Members() {
   return <main className="member-page">
     {loading && <section className="panel">Loading your account…</section>}
     {!loading && message && <p className="notice" role="status" aria-live="polite">{message}</p>}
-    {!loading && profile && <div className="members-layout">
-      <aside className="members-sidebar" aria-label="Member navigation">
-        <div className="eyebrow">MEMBER SPACE</div>
-        <nav className="members-sidebar-links">
-          <a className="active" href="#community-directory">Community directory</a>
-          <a href="#your-profile">Your profile</a>
-          <Link href="/">Member updates</Link>
-          <Link href="/messages">Private messages</Link>
-          <Link href="/community">Community</Link>
-        </nav>
-        <button type="button" className="members-signout" onClick={() => void signOut()}>Sign out</button>
-      </aside>
-      <div className="members-content">
+    {!loading && profile && <div className="members-content">
       <div className="page-heading"><div><div className="eyebrow">COMMUNITY DIRECTORY</div><h2>Members &amp; your profile</h2><p className="muted">Find people in the community or update the profile members can see.</p></div></div>
       <section className="panel member-search" id="community-directory" aria-labelledby="member-search-title">
         <div><div className="eyebrow">COMMUNITY DIRECTORY</div><h3 id="member-search-title">Find members</h3><p className="muted">Search by display name, job title, or organisation.</p></div>
@@ -255,7 +236,6 @@ export default function Members() {
         <div className="profile-save-row"><span>Member since {new Date(profile.created_at).toLocaleDateString("en-GB")}.</span><button disabled={saving}>{saving ? "Saving…" : "Save profile"}</button></div>
       </form>
       </section>
-      </div>
     </div>}
   </main>;
 }

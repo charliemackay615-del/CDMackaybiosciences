@@ -1,7 +1,6 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 type Member = { id: string; display_name: string };
@@ -272,7 +271,6 @@ export default function Messages() {
     <div className="page-heading">
       <div><div className="eyebrow">MEMBER SPACE</div><h2>Private messages</h2>
         <p className="muted">One-to-one conversations between registered members.</p></div>
-      <Link className="text-link" href="/members">Back to your dashboard</Link>
     </div>
     {notice && <p className="notice">{notice}</p>}
     {loading ? <section className="panel">Loading your inbox…</section> : !supabase ? null : <section className="inbox panel">
