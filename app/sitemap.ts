@@ -14,10 +14,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/lab",
     "/privacy",
     "/terms",
+    "/register",
   ];
   return routes.map((route) => ({
     url: `${siteUrl}${route}`,
-    changeFrequency: route === "/dictionary" ? "monthly" as const : "weekly" as const,
+    changeFrequency: route === "/dictionary" || route === "/register" ? "monthly" as const : "weekly" as const,
     priority: route === "" ? 1 : route === "/guides" ? 0.9 : route.startsWith("/guides/") ? 0.8 : route === "/dictionary" ? 0.9 : 0.7,
   }));
 }

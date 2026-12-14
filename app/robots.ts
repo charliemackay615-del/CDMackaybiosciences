@@ -6,8 +6,8 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/guides", "/dictionary", "/science-assistant", "/lab", "/privacy", "/terms"],
-      disallow: ["/members", "/community", "/messages", "/login", "/register", "/api/"],
+      allow: ["/", "/guides", "/dictionary", "/science-assistant", "/lab", "/privacy", "/terms", "/register"],
+      disallow: ["/members", "/community", "/messages", "/login", "/api/"],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
   };
