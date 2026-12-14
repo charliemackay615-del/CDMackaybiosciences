@@ -196,11 +196,23 @@ export default function Members() {
 
   const shownAvatar = photoPreview || (removePhoto ? "" : avatarUrl);
   return <main className="member-page">
-    <div className="page-heading"><div><div className="eyebrow">MEMBER SPACE</div><h2>Your profile</h2><p className="muted">Add as much or as little as you like. Profile details are optional.</p></div></div>
     {loading && <section className="panel">Loading your account…</section>}
     {!loading && message && <p className="notice" role="status" aria-live="polite">{message}</p>}
-    {!loading && profile && <>
-      <section className="panel member-search" aria-labelledby="member-search-title">
+    {!loading && profile && <div className="members-layout">
+      <aside className="members-sidebar" aria-label="Member navigation">
+        <div className="eyebrow">MEMBER SPACE</div>
+        <nav className="members-sidebar-links">
+          <a className="active" href="#community-directory">Community directory</a>
+          <a href="#your-profile">Your profile</a>
+          <Link href="/">Member updates</Link>
+          <Link href="/messages">Private messages</Link>
+          <Link href="/community">Community</Link>
+        </nav>
+        <button type="button" className="members-signout" onClick={() => void signOut()}>Sign out</button>
+      </aside>
+      <div className="members-content">
+      <div className="page-heading"><div><div className="eyebrow">COMMUNITY DIRECTORY</div><h2>Members &amp; your profile</h2><p className="muted">Find people in the community or update the profile members can see.</p></div></div>
+      <section className="panel member-search" id="community-directory" aria-labelledby="member-search-title">
         <div><div className="eyebrow">COMMUNITY DIRECTORY</div><h3 id="member-search-title">Find members</h3><p className="muted">Search by display name, job title, or organisation.</p></div>
         <form className="member-search-form" onSubmit={searchMembers} role="search">
           <label className="visually-hidden" htmlFor="member-search-input">Search members</label>
@@ -217,6 +229,8 @@ export default function Members() {
         <p className="member-search-privacy">Only members’ public profile details appear here. Email addresses and private contact details aren’t shown.</p>
       </section>
       {profile.role === "admin" && <p className="admin-badge">Administrator</p>}
+      <section id="your-profile" aria-labelledby="your-profile-title">
+      <div className="member-section-heading"><div className="eyebrow">YOUR ACCOUNT</div><h3 id="your-profile-title">Your profile</h3><p className="muted">Add as much or as little as you like. Profile details are optional.</p></div>
       <form className="panel profile-editor" onSubmit={saveProfile}>
         <section className="profile-photo-section" aria-labelledby="profile-photo-title">
           <div className="profile-photo" aria-hidden="true">{shownAvatar ? <img src={shownAvatar} alt="" /> : <span>{(form.display_name || "M").slice(0, 1).toUpperCase()}</span>}</div>
@@ -240,9 +254,8 @@ export default function Members() {
         <p className="profile-visibility-note">Your profile is visible to signed-in members. Please leave out private contact details and sensitive personal information.</p>
         <div className="profile-save-row"><span>Member since {new Date(profile.created_at).toLocaleDateString("en-GB")}.</span><button disabled={saving}>{saving ? "Saving…" : "Save profile"}</button></div>
       </form>
-      <section className="panel member-dashboard"><div className="member-welcome"><span className="eyebrow">YOUR ACCOUNT</span><h3>{profile.display_name || "Member"}</h3><p className="muted">Stay connected with science updates, discussions, and private member-to-member data sharing.</p></div>
-        <div className="member-actions"><Link className="btn" href="/">View member updates</Link><Link className="btn alt" href="/messages">Open private messages</Link><Link className="btn alt" href="/community">Visit the community</Link><button type="button" onClick={() => void signOut()}>Sign out</button></div>
       </section>
-    </>}
+      </div>
+    </div>}
   </main>;
 }
