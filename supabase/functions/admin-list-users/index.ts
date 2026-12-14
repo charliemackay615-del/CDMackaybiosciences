@@ -26,8 +26,9 @@ Deno.serve(async (req) => {
   if (!token) return respond({ error: "Sign in to continue." }, 401);
 
   const url = Deno.env.get("SUPABASE_URL");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !serviceKey) return respond({ error: "The admin service is not configured." }, 503);
+  if (!url || !anonKey || !serviceKey) return respond({ error: "The admin service is not configured." }, 503);
 
   const adminClient = createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
@@ -38,7 +39,13 @@ Deno.serve(async (req) => {
     return respond({ error: "Your session is invalid. Please sign in again." }, 401);
   }
 
-  const { data: callerProfile, error: roleError } = await adminClient.from("profiles")
+  // Use the caller's authenticated permissions for profile reads. This keeps
+  // database access aligned with the project's grants and RLS policies.
+  const callerClient = createClient(url, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data: callerProfile, error: roleError } = await callerClient.from("profiles")
     .select("role").eq("id", user.id).maybeSingle();
   if (roleError) {
     console.error("Admin account role lookup failed.", roleError.code || "unknown-error");
@@ -57,7 +64,7 @@ Deno.serve(async (req) => {
     const authUsers = data.users;
     const ids = authUsers.map((account) => account.id);
     const { data: profiles, error: profilesError } = ids.length
-      ? await adminClient.from("profiles").select("id,display_name,role").in("id", ids)
+      ? await callerClient.from("profiles").select("id,display_name,role").in("id", ids)
       : { data: [], error: null };
     if (profilesError) {
       console.error("Admin account profile lookup failed.", profilesError.code || "unknown-error");
