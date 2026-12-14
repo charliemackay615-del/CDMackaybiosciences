@@ -33,24 +33,36 @@ Deno.serve(async (req) => {
     auth: { autoRefreshToken: false, persistSession: false },
   });
   const { data: { user }, error: authError } = await adminClient.auth.getUser(token);
-  if (authError || !user) return respond({ error: "Your session is invalid. Please sign in again." }, 401);
+  if (authError || !user) {
+    console.warn("Admin account list rejected an invalid session.", authError?.code || "no-user");
+    return respond({ error: "Your session is invalid. Please sign in again." }, 401);
+  }
 
   const { data: callerProfile, error: roleError } = await adminClient.from("profiles")
     .select("role").eq("id", user.id).maybeSingle();
-  if (roleError) return respond({ error: "The account permission check failed." }, 500);
+  if (roleError) {
+    console.error("Admin account role lookup failed.", roleError.code || "unknown-error");
+    return respond({ error: "The account permission check failed." }, 500);
+  }
   if (callerProfile?.role !== "admin") return respond({ error: "Administrator access is required." }, 403);
 
   const accounts: Array<{ id: string; email: string; display_name: string; role: string; created_at: string }> = [];
   const pageSize = 1000;
   for (let page = 1; ; page++) {
     const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage: pageSize });
-    if (error) return respond({ error: "The account list could not be loaded." }, 502);
+    if (error) {
+      console.error("Supabase Auth admin listUsers failed.", error.code || "unknown-error");
+      return respond({ error: "The account list could not be loaded." }, 502);
+    }
     const authUsers = data.users;
     const ids = authUsers.map((account) => account.id);
     const { data: profiles, error: profilesError } = ids.length
       ? await adminClient.from("profiles").select("id,display_name,role").in("id", ids)
       : { data: [], error: null };
-    if (profilesError) return respond({ error: "The account list could not be loaded." }, 502);
+    if (profilesError) {
+      console.error("Admin account profile lookup failed.", profilesError.code || "unknown-error");
+      return respond({ error: "The account list could not be loaded." }, 502);
+    }
     const profileMap = new Map((profiles || []).map((profile) => [profile.id, profile]));
     accounts.push(...authUsers.map((account) => {
       const profile = profileMap.get(account.id);
