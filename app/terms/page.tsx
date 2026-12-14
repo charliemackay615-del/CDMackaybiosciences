@@ -9,7 +9,7 @@ export default function TermsPage() {
     <h1>Terms and community rules</h1>
     <p className="muted">Last updated {updated}</p>
     <p>These terms describe the basic rules for using CDMbiosciences. By creating an account, you agree to follow them. If you do not agree, do not create or use a member account.</p>
-    <section><h2>Educational use</h2><p>The dictionary, Open Lab and science assistant are educational resources. They are not medical advice, clinical services, laboratory services, or a substitute for qualified professional guidance. AI answers can be wrong or incomplete; independently verify important information with reliable sources.</p></section>
+    <section><h2>Educational use</h2><p>The dictionary and science assistant are educational resources. They are not medical advice, clinical services, laboratory services, or a substitute for qualified professional guidance. AI answers can be wrong or incomplete; independently verify important information with reliable sources.</p></section>
     <section><h2>Member conduct</h2><ul>
       <li>Use a respectful, evidence-led tone and do not harass, threaten or impersonate others.</li>
       <li>Only share data and files you have the right and permission to share. Do not upload personal, patient-identifiable, confidential, or unlawfully obtained information.</li>

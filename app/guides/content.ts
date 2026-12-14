@@ -121,7 +121,6 @@ export const guides: Guide[] = [
     ],
     related: [
       { label: "Learn how to read the paper behind a dataset", href: "/guides/how-to-read-a-research-paper" },
-      { label: "Explore the open lab learning tools", href: "/lab" },
       { label: "Browse all student guides", href: "/guides" },
     ],
   },

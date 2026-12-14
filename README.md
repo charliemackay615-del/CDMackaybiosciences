@@ -9,7 +9,6 @@ Public science learning site with registered-member features, built with Next.js
 - Live member homepage feed with real-time updates, member-controlled public sharing, and private member-to-member science data file transfers
 - Supabase email/password registration and login
 - Member dashboard with optional private profile photos, job titles, qualifications, research interests, bios, and other profile details
-- Member Open Lab with RNA-seq workflow explanations and a synthetic sequence-composition calculator
 - Authenticated community posts with Supabase Realtime refresh
 - Private one-to-one inbox with participant-based row-level security and a trusted conversation-creation function
 - Post deletion permissions for the author and administrators
@@ -44,7 +43,6 @@ For a fresh Supabase project, run `supabase/schema.sql` in the SQL Editor. For t
 - Enable Web Analytics in the Vercel project's Analytics settings. The SDK is included in the site layout; Vercel will show aggregate traffic after a deployment with Analytics enabled. It does not identify anonymous visitors by name.
 - Arrange formal subject-expert review of the current dictionary and establish an editorial workflow for ongoing content, taxonomy and source updates. The current collection is a starter set; it has not received independent expert review.
 - Review the published privacy notice and terms against the operator's legal identity, documented lawful bases, provider-region/transfer details and UK GDPR requirements. The current notice describes the implemented features and gives a privacy contact and deletion-request route.
-- The Open Lab is educational and does not provide operational pathogen handling, culturing or modification instructions.
 - The deployed science assistant uses the `deepseek/deepseek-v4.1-flash-1017` model through Vercel AI Gateway. Vercel documents a monthly free credit for eligible use; additional credits are optional purchases. If the free allowance or model limit is reached, the assistant may pause until later. Questions are sent to the AI provider, so users should not enter personal or confidential information.
 - Member data transfers are private files limited to conversation participants. The interface allows CSV, TSV, JSON, TXT, XLSX, FASTA, FASTQ and VCF files up to 10 MB. The data-sharing migration must be applied to the existing Supabase project.
 - Member feed posts are private by default. Individual posts appear publicly only when the author selects the public sharing option; posts created before this migration stay private.

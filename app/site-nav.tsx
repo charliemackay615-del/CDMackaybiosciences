@@ -36,7 +36,7 @@ export default function SiteNav() {
   return <>
     <div className="site-navigation">
       <nav className="site-nav" aria-label="Main navigation">
-        <Link href="/">Home</Link><Link href="/guides">Student guides</Link><Link href="/dictionary">Bio Dictionary</Link><Link href="/science-assistant">Science assistant</Link><Link href="/lab">Open Lab</Link><Link href="/community">Community discussions</Link><Link href="/messages">Private messages</Link>
+        <Link href="/">Home</Link><Link href="/guides">Student guides</Link><Link href="/dictionary">Bio Dictionary</Link><Link href="/science-assistant">Science assistant</Link><Link href="/community">Community discussions</Link><Link href="/messages">Private messages</Link>
       </nav>
       <nav className="account-bar" aria-label="Account">
         <span className="account-bar-label">ACCOUNT</span>

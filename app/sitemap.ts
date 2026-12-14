@@ -11,7 +11,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/guides/your-first-bioinformatics-project",
     "/dictionary",
     "/science-assistant",
-    "/lab",
     "/privacy",
     "/terms",
     "/register",
